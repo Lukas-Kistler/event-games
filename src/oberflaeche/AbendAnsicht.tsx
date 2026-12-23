@@ -2,10 +2,12 @@ import type { Dispatch } from 'react'
 import { BINGO } from '../inhalte/bingo'
 import { PROGNOSEN } from '../inhalte/prognosen'
 import { textVorrat } from '../inhalte/themen'
+import { WOERTER } from '../inhalte/woerter'
 import { neuerBingoEntwurf } from '../logik/bingo'
 import { neuerPrognoseEntwurf } from '../logik/prognose'
 import { offeneRunde } from '../logik/runden'
-import type { Abend, SpielArt } from '../logik/typen'
+import { neuerWoerterEntwurf } from '../logik/woerter'
+import type { Abend, SpielArt, SpielEntwurf } from '../logik/typen'
 import type { Aktion } from '../logik/zustand'
 import { Startseite } from './Startseite'
 import { BingoSpiel } from './bingo/BingoSpiel'
@@ -13,6 +15,8 @@ import { BingoVorbereiten } from './bingo/BingoVorbereiten'
 import { PrognoseSpiel } from './prognose/PrognoseSpiel'
 import { PrognoseVorbereiten } from './prognose/PrognoseVorbereiten'
 import { neueSaat } from './umgebung'
+import { WoerterSpiel } from './woerter/WoerterSpiel'
+import { WoerterVorbereiten } from './woerter/WoerterVorbereiten'
 
 /** Zeigt den Bildschirm, der während des Abends offen ist. */
 export function AbendAnsicht({
@@ -32,12 +36,19 @@ export function AbendAnsicht({
   const { ansicht, entwurf, event, derbheit, spieler } = abend
   const runde = offeneRunde(abend)
 
+  const neuerEntwurf = (spiel: SpielArt): SpielEntwurf => {
+    switch (spiel) {
+      case 'bingo':
+        return neuerBingoEntwurf(textVorrat(BINGO, event, derbheit), neueSaat(), Date.now())
+      case 'prognose':
+        return neuerPrognoseEntwurf()
+      case 'woerter':
+        return neuerWoerterEntwurf(WOERTER, abend, neueSaat())
+    }
+  }
   const vorbereiten = (spiel: SpielArt): Aktion => ({
     art: 'spielVorbereiten',
-    entwurf:
-      spiel === 'bingo'
-        ? neuerBingoEntwurf(textVorrat(BINGO, event, derbheit), neueSaat(), Date.now())
-        : neuerPrognoseEntwurf(),
+    entwurf: neuerEntwurf(spiel),
   })
 
   if (runde) {
@@ -56,6 +67,8 @@ export function AbendAnsicht({
         return <BingoSpiel key={runde.id} runde={runde} {...gemeinsam} />
       case 'prognose':
         return <PrognoseSpiel key={runde.id} runde={runde} {...gemeinsam} />
+      case 'woerter':
+        return <WoerterSpiel key={runde.id} runde={runde} {...gemeinsam} />
     }
   }
 
@@ -80,6 +93,8 @@ export function AbendAnsicht({
           />
         )
       }
+      case 'woerter':
+        return <WoerterVorbereiten entwurf={entwurf} spieler={spieler} {...gemeinsam} />
     }
   }
 

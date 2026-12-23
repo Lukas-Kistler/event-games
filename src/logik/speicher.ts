@@ -119,12 +119,46 @@ const prognoseEntwurf = objekt({
   einsatz: text,
 })
 
+const wort = objekt({
+  text,
+  stufe: wert('leicht', 'mittel', 'schwer'),
+  von: oderNull(text),
+})
+const pruefung = wert('vertrauen', 'mitspieler')
+
+const woerterRunde = objekt({
+  ...runde,
+  art: wert('woerter'),
+  pruefung,
+  limit: zahl,
+  aufgaben: liste(
+    objekt({
+      spielerId: text,
+      wort,
+      getauscht: wahrheit,
+      zeugeId: oderNull(text),
+      ergebnis: wert('geschafft', 'aufgeflogen', null),
+    }),
+  ),
+  vorrat: liste(wort),
+  station: zahl,
+  gestartet: oderNull(zahl),
+})
+
+const woerterEntwurf = objekt({
+  art: wert('woerter'),
+  pruefung,
+  limit: zahl,
+  woerter: liste(wort),
+  einsatz: text,
+})
+
 const abend = objekt({
   event,
   derbheit,
   spieler: liste(objekt({ id: text, name: text, pausiert: wahrheit })),
-  runden: liste(eines(bingoRunde, prognoseRunde)),
-  entwurf: oderNull(eines(bingoEntwurf, prognoseEntwurf)),
+  runden: liste(eines(bingoRunde, prognoseRunde, woerterRunde)),
+  entwurf: oderNull(eines(bingoEntwurf, prognoseEntwurf, woerterEntwurf)),
   ansicht: eines(
     objekt({ art: wert('start', 'entwurf') }),
     objekt({ art: wert('runde'), id: text }),

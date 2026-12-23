@@ -4,11 +4,10 @@ import {
   EMPFOHLEN,
   FELDER,
   MAX_EINTRAEGE,
-  MAX_EINTRAGSLAENGE,
   MAX_ZIEL,
   kannBingoStarten,
-  pruefeEintrag,
 } from '../../logik/bingo'
+import { MAX_EINTRAGSLAENGE, pruefeEintrag } from '../../logik/eintrag'
 import type { BingoEntwurf, Derbheit } from '../../logik/typen'
 import type { Vorschlag } from '../../logik/zufall'
 import type { Aktion } from '../../logik/zustand'

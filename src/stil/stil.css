@@ -164,6 +164,7 @@ small {
 }
 
 .knopf.text {
+  min-width: 3rem;
   min-height: 3rem;
   padding-inline: 0;
   color: var(--akzent);
@@ -378,6 +379,8 @@ input:focus {
 
 .abschnittkopf {
   display: flex;
+  gap: 1rem;
+  min-height: 3rem;
   align-items: center;
   justify-content: space-between;
 }
@@ -581,6 +584,15 @@ input:focus {
   color: var(--auf-akzent);
 }
 
+.auswahl.frei {
+  flex-wrap: wrap;
+}
+
+.auswahl.frei button {
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+
 textarea {
   display: block;
   width: 100%;
@@ -750,6 +762,77 @@ textarea:focus {
 
 .tipps .richtig strong {
   color: var(--akzent);
+}
+
+/* Wörter */
+
+.halten {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 9rem;
+  padding: 1.25rem 1rem;
+  border: 2px dashed var(--rand);
+  border-radius: var(--rundung);
+  text-align: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.halten:active {
+  border-color: var(--akzent);
+}
+
+.halten strong {
+  margin-top: 0.75rem;
+  color: var(--akzent);
+  font-family: var(--titelschrift);
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1.1;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+/* Unten, wo der Finger liegt, damit er das Wort nicht verdeckt */
+.halten em {
+  margin-top: auto;
+  color: var(--akzent);
+  font-style: normal;
+  font-weight: 650;
+}
+
+.aufgaben li {
+  padding-block: 0.875rem;
+  border-bottom: 1px solid var(--rand);
+}
+
+.aufgaben .auswahl {
+  margin-top: 0.5rem;
+}
+
+.spalte {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+select {
+  flex: none;
+  min-height: 3rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: var(--fenster);
+  color: var(--schrift-leise);
+  font: inherit;
+}
+
+.feldhilfe {
+  margin-top: 0.5rem;
+  color: var(--schrift-leise);
 }
 
 /* Bingo */

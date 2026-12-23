@@ -3,6 +3,7 @@ import { BINGO } from '../src/inhalte/bingo'
 import { EINSAETZE } from '../src/inhalte/einsaetze'
 import { PROGNOSEN } from '../src/inhalte/prognosen'
 import { textVorrat } from '../src/inhalte/themen'
+import { WOERTER } from '../src/inhalte/woerter'
 import type { NachDerbheit, NachThema, Thema } from '../src/inhalte/themen'
 import { MAX_FRAGE, typDerFrage } from '../src/logik/prognose'
 import type { EventTyp, EventWahl } from '../src/logik/typen'
@@ -68,6 +69,13 @@ describe('Prognosen', () => {
     const texte = textVorrat(PROGNOSEN, event, 'derb').map((v) => v.text)
     expect(new Set(texte).size).toBe(texte.length)
   })
+})
+
+it('gibt je 30 verschiedene Wörter in jeder Stufe', () => {
+  for (const woerter of Object.values(WOERTER)) expect(woerter.length).toBeGreaterThanOrEqual(30)
+  const texte = Object.values(WOERTER).flat()
+  expect(new Set(texte).size).toBe(texte.length)
+  expect(texte.filter((t) => t.length > 20)).toEqual([])
 })
 
 describe('Derbheit', () => {

@@ -5,6 +5,7 @@ import type {
   EventWahl,
   FirmaArt,
   SpielArt,
+  Stufe,
 } from '../logik/typen'
 
 export const EVENTS: Record<EventTyp, string> = {
@@ -34,6 +35,13 @@ export const DERBHEITEN: { wert: Derbheit; titel: string; text: string }[] = [
 export const SPIELE: Record<SpielArt, { titel: string; text: string }> = {
   bingo: { titel: 'Moment-Bingo', text: 'Abhaken, was auf dem Event passiert' },
   prognose: { titel: 'Live-Prognosen', text: 'Tippen, was heute noch passiert' },
+  woerter: { titel: 'Wörter einbauen', text: 'Geheimes Wort ins Gespräch schmuggeln' },
+}
+
+export const STUFEN: Record<Stufe, string> = {
+  leicht: 'Leicht',
+  mittel: 'Mittel',
+  schwer: 'Schwer',
 }
 
 /** Kurzer Zusatz zum Event, z. B. „26 bis 45“. */

@@ -2,6 +2,8 @@ import { reduziereBingo, starteBingo } from './bingo'
 import type { BingoAktion } from './bingo'
 import { reduzierePrognose, startePrognose } from './prognose'
 import type { PrognoseAktion } from './prognose'
+import { reduziereTopf, reduziereWoerter, starteWoerter } from './woerter'
+import type { TopfAktion, WoerterAktion } from './woerter'
 import {
   MAX_SPIELER,
   MIN_SPIELER,
@@ -23,6 +25,7 @@ import type {
   Runde,
   Schritt,
   SpielEntwurf,
+  WoerterEntwurf,
 } from './typen'
 
 /** Zeit und IDs kommen von außen, damit hier alles vorhersagbar und testbar bleibt. */
@@ -46,7 +49,10 @@ export type Aktion =
   /** Einfache Einstellungen eines Entwurfs wie Modus, Ende oder Einsatz */
   | {
       art: 'entwurfGeaendert'
-      neu: Partial<Omit<BingoEntwurf, 'art' | 'eintraege'>> | Partial<Omit<PrognoseEntwurf, 'art'>>
+      neu:
+        | Partial<Omit<BingoEntwurf, 'art' | 'eintraege'>>
+        | Partial<Omit<PrognoseEntwurf, 'art'>>
+        | Partial<Omit<WoerterEntwurf, 'art' | 'woerter'>>
     }
   | { art: 'rundeStarten'; id: string; saat: number; jetzt: number }
   | { art: 'rundeBeenden'; id: string; jetzt: number }
@@ -54,6 +60,8 @@ export type Aktion =
   | { art: 'rundeVerwerfen'; id: string }
   | BingoAktion
   | PrognoseAktion
+  | TopfAktion
+  | WoerterAktion
 
 export function leererEntwurf(namen: string[] = []): Entwurf {
   return { schritt: 'event', typ: null, event: null, derbheit: null, namen }
@@ -109,6 +117,8 @@ function starte(
       return starteBingo(abend.entwurf, abend, start)
     case 'prognose':
       return startePrognose(abend.entwurf, abend, start)
+    case 'woerter':
+      return starteWoerter(abend.entwurf, abend, start)
     default:
       return null
   }
@@ -280,6 +290,21 @@ export function reduziere(z: AppZustand, aktion: Aktion): AppZustand {
     case 'prognoseAufgeloest':
       return aendereAbend(z, (a) =>
         aendereRunde(a, aktion.id, (r) => (r.art === 'prognose' ? reduzierePrognose(r, aktion) : r)),
+      )
+
+    case 'wortDazu':
+    case 'wortGeaendert':
+    case 'wortWeg':
+      return aendereAbend(z, (a) =>
+        a.entwurf?.art === 'woerter' ? { ...a, entwurf: reduziereTopf(a.entwurf, aktion) } : a,
+      )
+
+    case 'wortGetauscht':
+    case 'wortWeitergegeben':
+    case 'woerterLos':
+    case 'wortErgebnis':
+      return aendereAbend(z, (a) =>
+        aendereRunde(a, aktion.id, (r) => (r.art === 'woerter' ? reduziereWoerter(r, aktion) : r)),
       )
 
     default:

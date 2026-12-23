@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4173/event-games/', locale: 'de-DE' },
+  use: { baseURL: 'http://localhost:4173/event-games/', locale: 'de-DE', actionTimeout: 5000 },
   projects: [
     { name: '360', use: { ...handy, viewport: { width: 360, height: 640 } } },
     { name: '430', use: { ...handy, viewport: { width: 430, height: 932 } } },

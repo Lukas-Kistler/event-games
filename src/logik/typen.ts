@@ -85,8 +85,51 @@ export interface PrognoseEntwurf {
   einsatz: string
 }
 
-export type Runde = BingoRunde | PrognoseRunde
-export type SpielEntwurf = BingoEntwurf | PrognoseEntwurf
+export type Stufe = 'leicht' | 'mittel' | 'schwer'
+
+export interface Wort {
+  text: string
+  stufe: Stufe
+  /** Wer es eingetragen hat, `null` bei Vorschlägen */
+  von: string | null
+}
+
+export interface WortAufgabe {
+  spielerId: string
+  wort: Wort
+  getauscht: boolean
+  /** Wer das Wort auch kennt und bestätigt. `null`, wenn man sich vertraut. */
+  zeugeId: string | null
+  /** Am Ende der Runde heißt `null` „nicht geschafft“. */
+  ergebnis: 'geschafft' | 'aufgeflogen' | null
+}
+
+export type WortPruefung = 'vertrauen' | 'mitspieler'
+
+export interface WoerterRunde extends RundeBasis {
+  art: 'woerter'
+  pruefung: WortPruefung
+  /** Minuten, 0 heißt ohne Zeitlimit */
+  limit: number
+  aufgaben: WortAufgabe[]
+  /** Übrige Wörter zum Tauschen */
+  vorrat: Wort[]
+  /** Wie oft das Handy beim Ansehen der Wörter schon weitergegeben wurde */
+  station: number
+  /** Ab hier läuft die Zeit. */
+  gestartet: number | null
+}
+
+export interface WoerterEntwurf {
+  art: 'woerter'
+  pruefung: WortPruefung
+  limit: number
+  woerter: Wort[]
+  einsatz: string
+}
+
+export type Runde = BingoRunde | PrognoseRunde | WoerterRunde
+export type SpielEntwurf = BingoEntwurf | PrognoseEntwurf | WoerterEntwurf
 export type SpielArt = Runde['art']
 
 /** Welcher Bildschirm des Abends offen ist. Wird mitgespeichert. */

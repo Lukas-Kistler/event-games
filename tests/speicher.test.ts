@@ -48,6 +48,17 @@ describe('Speicher', () => {
         { art: 'rundeStarten', id: 'r3', saat: 4, jetzt: JETZT },
         { art: 'prognoseGetippt', id: 'r3', spielerId: 's0', tipp: JETZT + 60_000 },
         { art: 'prognoseGetippt', id: 'r3', spielerId: 's1', tipp: 'nie' },
+        {
+          art: 'spielVorbereiten',
+          entwurf: {
+            art: 'woerter',
+            pruefung: 'mitspieler',
+            limit: 15,
+            einsatz: '',
+            woerter: ['a', 'b', 'c', 'd'].map((text) => ({ text, stufe: 'leicht', von: 's1' })),
+          },
+        },
+        { art: 'rundeStarten', id: 'r4', saat: 5, jetzt: JETZT },
         bingo,
       ],
       laufenderAbend(),

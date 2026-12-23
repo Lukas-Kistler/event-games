@@ -1,7 +1,16 @@
 import { SPIELE } from '../inhalte/texte'
 import { bingoStand, gemeinsameLinien, gewinner } from '../logik/bingo'
 import { ohneTipp, treffer } from '../logik/prognose'
-import type { BingoRunde, PrognoseRunde, PrognoseTyp, Runde, Spieler, Tipp } from '../logik/typen'
+import { station, woerterEnde } from '../logik/woerter'
+import type {
+  BingoRunde,
+  PrognoseRunde,
+  PrognoseTyp,
+  Runde,
+  Spieler,
+  Tipp,
+  WoerterRunde,
+} from '../logik/typen'
 import { MINUTE, alsUhrzeit } from '../logik/zeit'
 
 const liste = new Intl.ListFormat('de', { type: 'conjunction' })
@@ -54,6 +63,22 @@ export function prognoseErgebnis(runde: PrognoseRunde, spieler: readonly Spieler
     : `${namen(ids, spieler)} ${einer ? 'lag' : 'lagen'} richtig`
 }
 
+/** „Kim hat’s geschafft“ */
+export function woerterErgebnis(runde: WoerterRunde, spieler: readonly Spieler[]): string {
+  const ids = runde.aufgaben.filter((a) => a.ergebnis === 'geschafft').map((a) => a.spielerId)
+  if (ids.length === 0) return 'Niemand hat’s geschafft'
+  if (ids.length === runde.aufgaben.length) return 'Alle haben’s geschafft'
+  return `${namen(ids, spieler)} ${ids.length === 1 ? 'hat’s' : 'haben’s'} geschafft`
+}
+
+/** „Noch 12 Min.“, solange die Runde läuft */
+export function restText(runde: WoerterRunde, jetzt: number): string {
+  const ende = woerterEnde(runde)
+  if (ende === null) return 'Ohne Zeitlimit'
+  if (jetzt >= ende) return 'Die Zeit ist um'
+  return `Noch ${dauerText(Math.ceil((ende - jetzt) / MINUTE) * MINUTE)}`
+}
+
 export function rundenTitel(runde: Runde): string {
   return runde.art === 'prognose' ? runde.frage : SPIELE[runde.art].titel
 }
@@ -79,6 +104,12 @@ export function standText(runde: Runde, spieler: readonly Spieler[], jetzt: numb
       if (dran) return `${nameVon(dran, spieler)} muss noch tippen`
       if (runde.ende === null) return 'Alle haben getippt'
       return jetzt > runde.ende ? 'Zeit ist um, jetzt auflösen' : `Zählt bis ${alsUhrzeit(runde.ende)}`
+    }
+    case 'woerter': {
+      if (runde.beendet !== null) return woerterErgebnis(runde, spieler)
+      const hier = station(runde)
+      if (hier) return `${nameVon(hier.spielerId, spieler)} muss noch schauen`
+      return runde.gestartet === null ? 'Kann losgehen' : restText(runde, jetzt)
     }
   }
 }

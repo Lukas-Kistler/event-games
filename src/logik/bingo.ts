@@ -1,4 +1,5 @@
 import type { Abend, BingoEntwurf, BingoKarte, BingoRunde, Punkte } from './typen'
+import { pruefeEintrag, saeubereEintrag } from './eintrag'
 import { aktive } from './spieler'
 import { alsUhrzeit, istUhrzeit, MINUTE, naechsterZeitpunkt } from './zeit'
 import { ausSaat, mische, ziehe } from './zufall'
@@ -10,7 +11,6 @@ export const VORGESCHLAGEN = 24
 /** Darunter ähneln sich die Karten stark. */
 export const EMPFOHLEN = 20
 export const MAX_EINTRAEGE = 40
-export const MAX_EINTRAGSLAENGE = 48
 export const MAX_ZIEL = 5
 
 const PUNKTE_BINGO = 5
@@ -80,19 +80,6 @@ export function bingoPunkte(runde: BingoRunde): Punkte[] {
   }
   if (gemeinsameLinien(runde) < runde.ziel.linien) return []
   return runde.ziel.teilnehmer.map((spielerId) => ({ spielerId, punkte: PUNKTE_GEMEINSAM }))
-}
-
-export type EintragsFehler = 'leer' | 'doppelt'
-
-export function saeubereEintrag(roh: string): string {
-  const text = roh.normalize('NFC').replace(/\s+/g, ' ').trim()
-  return Array.from(text).slice(0, MAX_EINTRAGSLAENGE).join('').trim()
-}
-
-export function pruefeEintrag(roh: string, andere: readonly string[]): EintragsFehler | null {
-  const text = saeubereEintrag(roh).toLocaleLowerCase('de')
-  if (text === '') return 'leer'
-  return andere.some((a) => a.toLocaleLowerCase('de') === text) ? 'doppelt' : null
 }
 
 export function kannBingoStarten(entwurf: BingoEntwurf): boolean {
