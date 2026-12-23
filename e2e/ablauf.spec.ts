@@ -41,7 +41,6 @@ test('ein ganzer Abend von der Auswahl bis zur Endwertung', async ({ page }, inf
   await start.tap()
 
   await expect(page.locator(h1)).toHaveText('Geburtstag')
-  await expect(page.getByText('kommt bald')).toHaveCount(2)
   await pruefeBild(page, info, '07-startseite')
 
   await page.getByRole('button', { name: /^Derb/ }).tap()

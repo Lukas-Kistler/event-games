@@ -56,8 +56,37 @@ export interface BingoEntwurf {
   einsatz: string
 }
 
-export type Runde = BingoRunde
-export type SpielEntwurf = BingoEntwurf
+export type PrognoseTyp = 'jaNein' | 'uhrzeit'
+
+/**
+ * „nie“ heißt „passiert nicht“, bei Ja/Nein also „Nein“. Eine Uhrzeit steht als
+ * vollständiger Zeitpunkt da, damit das Rechnen über Mitternacht stimmt.
+ */
+export type Tipp = 'ja' | 'nie' | number
+
+export interface PrognoseRunde extends RundeBasis {
+  art: 'prognose'
+  typ: PrognoseTyp
+  frage: string
+  /** Bis wann es passieren muss, um zu zählen */
+  ende: number | null
+  teilnehmer: string[]
+  tipps: { spielerId: string; tipp: Tipp }[]
+  /** Was wirklich passiert ist. `null`, solange nicht aufgelöst wurde. */
+  ergebnis: Tipp | null
+}
+
+export interface PrognoseEntwurf {
+  art: 'prognose'
+  typ: PrognoseTyp
+  frage: string
+  /** Uhrzeit wie „23:00“ oder leer für kein Ende */
+  ende: string
+  einsatz: string
+}
+
+export type Runde = BingoRunde | PrognoseRunde
+export type SpielEntwurf = BingoEntwurf | PrognoseEntwurf
 export type SpielArt = Runde['art']
 
 /** Welcher Bildschirm des Abends offen ist. Wird mitgespeichert. */

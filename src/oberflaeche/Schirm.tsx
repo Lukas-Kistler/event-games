@@ -31,7 +31,7 @@ export function Schirm({
             {zurueck ?? 'Zurück'}
           </button>
         )}
-        <h1 ref={h1} tabIndex={-1}>
+        <h1 ref={h1} tabIndex={-1} className={titel.length > 32 ? 'lang' : undefined}>
           {titel}
         </h1>
       </header>

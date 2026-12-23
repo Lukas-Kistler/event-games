@@ -97,12 +97,34 @@ const bingoEntwurf = objekt({
   einsatz: text,
 })
 
+const typ = wert('jaNein', 'uhrzeit')
+const tipp = eines(wert('ja', 'nie'), zahl)
+
+const prognoseRunde = objekt({
+  ...runde,
+  art: wert('prognose'),
+  typ,
+  frage: text,
+  ende: oderNull(zahl),
+  teilnehmer: liste(text),
+  tipps: liste(objekt({ spielerId: text, tipp })),
+  ergebnis: oderNull(tipp),
+})
+
+const prognoseEntwurf = objekt({
+  art: wert('prognose'),
+  typ,
+  frage: text,
+  ende: text,
+  einsatz: text,
+})
+
 const abend = objekt({
   event,
   derbheit,
   spieler: liste(objekt({ id: text, name: text, pausiert: wahrheit })),
-  runden: liste(eines(bingoRunde)),
-  entwurf: oderNull(eines(bingoEntwurf)),
+  runden: liste(eines(bingoRunde, prognoseRunde)),
+  entwurf: oderNull(eines(bingoEntwurf, prognoseEntwurf)),
   ansicht: eines(
     objekt({ art: wert('start', 'entwurf') }),
     objekt({ art: wert('runde'), id: text }),

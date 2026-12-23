@@ -1,5 +1,7 @@
-import { neuerBingoEntwurf, reduziereBingo, starteBingo } from './bingo'
+import { reduziereBingo, starteBingo } from './bingo'
 import type { BingoAktion } from './bingo'
+import { reduzierePrognose, startePrognose } from './prognose'
+import type { PrognoseAktion } from './prognose'
 import {
   MAX_SPIELER,
   MIN_SPIELER,
@@ -17,12 +19,11 @@ import type {
   Entwurf,
   EventTyp,
   EventWahl,
+  PrognoseEntwurf,
   Runde,
   Schritt,
-  SpielArt,
   SpielEntwurf,
 } from './typen'
-import type { Vorschlag } from './zufall'
 
 /** Zeit und IDs kommen von außen, damit hier alles vorhersagbar und testbar bleibt. */
 export type Aktion =
@@ -41,20 +42,18 @@ export type Aktion =
   | { art: 'weiterspielen' }
   | { art: 'neuerAbend' }
   | { art: 'gehe'; ansicht: Ansicht }
-  | {
-      art: 'spielVorbereiten'
-      spiel: SpielArt
-      vorrat: readonly Vorschlag[]
-      saat: number
-      jetzt: number
-    }
+  | { art: 'spielVorbereiten'; entwurf: SpielEntwurf }
   /** Einfache Einstellungen eines Entwurfs wie Modus, Ende oder Einsatz */
-  | { art: 'entwurfGeaendert'; neu: Partial<Omit<BingoEntwurf, 'art' | 'eintraege'>> }
+  | {
+      art: 'entwurfGeaendert'
+      neu: Partial<Omit<BingoEntwurf, 'art' | 'eintraege'>> | Partial<Omit<PrognoseEntwurf, 'art'>>
+    }
   | { art: 'rundeStarten'; id: string; saat: number; jetzt: number }
   | { art: 'rundeBeenden'; id: string; jetzt: number }
   | { art: 'rundeWiederOeffnen'; id: string }
   | { art: 'rundeVerwerfen'; id: string }
   | BingoAktion
+  | PrognoseAktion
 
 export function leererEntwurf(namen: string[] = []): Entwurf {
   return { schritt: 'event', typ: null, event: null, derbheit: null, namen }
@@ -101,15 +100,6 @@ function aendereAbend(z: AppZustand, aendere: (a: Abend) => Abend): AppZustand {
   return abend === z.abend ? z : { ...z, abend }
 }
 
-function neuerEntwurf(
-  aktion: Extract<Aktion, { art: 'spielVorbereiten' }>,
-): SpielEntwurf {
-  switch (aktion.spiel) {
-    case 'bingo':
-      return neuerBingoEntwurf(aktion.vorrat, aktion.saat, aktion.jetzt)
-  }
-}
-
 function starte(
   abend: Abend,
   start: { id: string; saat: number; jetzt: number },
@@ -117,13 +107,22 @@ function starte(
   switch (abend.entwurf?.art) {
     case 'bingo':
       return starteBingo(abend.entwurf, abend, start)
+    case 'prognose':
+      return startePrognose(abend.entwurf, abend, start)
     default:
       return null
   }
 }
 
-function aendereRunden(abend: Abend, id: string, neu: Pick<Runde, 'beendet'>): Abend {
-  return { ...abend, runden: abend.runden.map((r) => (r.id === id ? { ...r, ...neu } : r)) }
+function aendereRunde(abend: Abend, id: string, aendere: (r: Runde) => Runde): Abend {
+  return { ...abend, runden: abend.runden.map((r) => (r.id === id ? aendere(r) : r)) }
+}
+
+/** Eine Prognose wieder zu öffnen heißt, die Auflösung zurückzunehmen. */
+function wiederOffen(runde: Runde): Runde {
+  return runde.art === 'prognose'
+    ? { ...runde, beendet: null, ergebnis: null }
+    : { ...runde, beendet: null }
 }
 
 export function reduziere(z: AppZustand, aktion: Aktion): AppZustand {
@@ -240,13 +239,13 @@ export function reduziere(z: AppZustand, aktion: Aktion): AppZustand {
       return aendereAbend(z, (a) => ({
         ...a,
         // Wer zwischendurch zurückgegangen ist, findet seinen Entwurf wieder vor.
-        entwurf: a.entwurf?.art === aktion.spiel ? a.entwurf : neuerEntwurf(aktion),
+        entwurf: a.entwurf?.art === aktion.entwurf.art ? a.entwurf : aktion.entwurf,
         ansicht: { art: 'entwurf' },
       }))
 
     case 'entwurfGeaendert':
       return aendereAbend(z, (a) =>
-        a.entwurf ? { ...a, entwurf: { ...a.entwurf, ...aktion.neu } } : a,
+        a.entwurf ? { ...a, entwurf: { ...a.entwurf, ...aktion.neu } as SpielEntwurf } : a,
       )
 
     case 'rundeStarten':
@@ -262,10 +261,12 @@ export function reduziere(z: AppZustand, aktion: Aktion): AppZustand {
       })
 
     case 'rundeBeenden':
-      return aendereAbend(z, (a) => aendereRunden(a, aktion.id, { beendet: aktion.jetzt }))
+      return aendereAbend(z, (a) => 
+        aendereRunde(a, aktion.id, (r) => ({ ...r, beendet: aktion.jetzt })),
+      )
 
     case 'rundeWiederOeffnen':
-      return aendereAbend(z, (a) => aendereRunden(a, aktion.id, { beendet: null }))
+      return aendereAbend(z, (a) => aendereRunde(a, aktion.id, wiederOffen))
 
     case 'rundeVerwerfen':
       return aendereAbend(z, (a) => ({
@@ -273,6 +274,13 @@ export function reduziere(z: AppZustand, aktion: Aktion): AppZustand {
         runden: a.runden.filter((r) => r.id !== aktion.id),
         ansicht: { art: 'start' },
       }))
+
+    case 'prognoseGetippt':
+    case 'prognoseOhne':
+    case 'prognoseAufgeloest':
+      return aendereAbend(z, (a) =>
+        aendereRunde(a, aktion.id, (r) => (r.art === 'prognose' ? reduzierePrognose(r, aktion) : r)),
+      )
 
     default:
       return aendereAbend(z, (a) => reduziereBingo(a, aktion))

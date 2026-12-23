@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { neuerBingoEntwurf } from '../src/logik/bingo'
 import {
   SCHLUESSEL,
   SCHLUESSEL_UNLESBAR,
@@ -28,7 +29,10 @@ describe('Speicher', () => {
       text: `Eintrag ${i}`,
       derbheit: 'harmlos' as const,
     }))
-    const bingo: Aktion = { art: 'spielVorbereiten', spiel: 'bingo', vorrat, saat: 1, jetzt: JETZT }
+    const bingo: Aktion = {
+      art: 'spielVorbereiten',
+      entwurf: neuerBingoEntwurf(vorrat, 1, JETZT),
+    }
     const abend = spiele(
       [
         bingo,
@@ -37,6 +41,13 @@ describe('Speicher', () => {
         bingo,
         { art: 'entwurfGeaendert', neu: { modus: 'gemeinsam' } },
         { art: 'rundeStarten', id: 'r2', saat: 3, jetzt: JETZT },
+        {
+          art: 'spielVorbereiten',
+          entwurf: { art: 'prognose', typ: 'uhrzeit', frage: 'Wann?', ende: '23:00', einsatz: '' },
+        },
+        { art: 'rundeStarten', id: 'r3', saat: 4, jetzt: JETZT },
+        { art: 'prognoseGetippt', id: 'r3', spielerId: 's0', tipp: JETZT + 60_000 },
+        { art: 'prognoseGetippt', id: 'r3', spielerId: 's1', tipp: 'nie' },
         bingo,
       ],
       laufenderAbend(),

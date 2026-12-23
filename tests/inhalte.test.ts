@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { BINGO } from '../src/inhalte/bingo'
 import { EINSAETZE } from '../src/inhalte/einsaetze'
+import { PROGNOSEN } from '../src/inhalte/prognosen'
 import { textVorrat } from '../src/inhalte/themen'
 import type { NachDerbheit, NachThema, Thema } from '../src/inhalte/themen'
+import { MAX_FRAGE, typDerFrage } from '../src/logik/prognose'
 import type { EventTyp, EventWahl } from '../src/logik/typen'
 
 const GRUNDTHEMEN: EventTyp[] = ['geburtstag', 'barhopping', 'firma', 'silvester']
@@ -18,8 +20,8 @@ const EVENTS: EventWahl[] = [
 ]
 
 const anzahl = <T>(n: NachDerbheit<T>) => n.harmlos.length + n.frech.length + n.derb.length
-const alle = <T>(n: NachThema<T>) =>
-  Object.values(n).flatMap((d) => [...d.harmlos, ...d.frech, ...d.derb])
+const texteVon = <T>(d: NachDerbheit<T>) => [...d.harmlos, ...d.frech, ...d.derb]
+const alle = <T>(n: NachThema<T>) => Object.values(n).flatMap(texteVon)
 
 describe('Bingo-Einträge', () => {
   it.each(GRUNDTHEMEN)('%s hat mindestens 40, davon 24 harmlose', (thema) => {
@@ -41,6 +43,30 @@ describe('Bingo-Einträge', () => {
   it.each(EVENTS)('kommen bei $typ $alter$art nicht doppelt vor', (event) => {
     const texte = textVorrat(BINGO, event, 'derb').map((v) => v.text.toLowerCase())
     expect(texte.filter((t, i) => texte.indexOf(t) !== i)).toEqual([])
+  })
+})
+
+describe('Prognosen', () => {
+  const arten = (t: Thema) => new Set(texteVon(PROGNOSEN[t]).map(typDerFrage))
+
+  it.each(GRUNDTHEMEN)('%s hat mindestens 20, davon 12 harmlose, beide Arten', (thema) => {
+    expect(anzahl(PROGNOSEN[thema])).toBeGreaterThanOrEqual(20)
+    expect(PROGNOSEN[thema].harmlos.length).toBeGreaterThanOrEqual(12)
+    expect(arten(thema).size).toBe(2)
+  })
+
+  it.each(ZUSAETZE)('%s hat mindestens 5 eigene, beide Arten', (thema) => {
+    expect(anzahl(PROGNOSEN[thema])).toBeGreaterThanOrEqual(5)
+    expect(arten(thema).size).toBe(2)
+  })
+
+  it('sind Fragen und nicht zu lang', () => {
+    expect(alle(PROGNOSEN).filter((t) => t.length > MAX_FRAGE || !/\?“?$/.test(t))).toEqual([])
+  })
+
+  it.each(EVENTS)('kommen bei $typ $alter$art nicht doppelt vor', (event) => {
+    const texte = textVorrat(PROGNOSEN, event, 'derb').map((v) => v.text)
+    expect(new Set(texte).size).toBe(texte.length)
   })
 })
 

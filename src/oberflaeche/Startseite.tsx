@@ -10,7 +10,7 @@ import { EventBild } from '../stil/EventBild'
 import { DerbheitWahl } from './DerbheitWahl'
 import { Rangliste } from './Rangliste'
 import { SpielerBlatt } from './SpielerBlatt'
-import { standText } from './rundenText'
+import { rundenTitel, standText } from './rundenText'
 import { useJetzt } from './umgebung'
 
 export function Startseite({
@@ -60,7 +60,7 @@ export function Startseite({
                 onClick={() => vor({ art: 'gehe', ansicht: { art: 'runde', id: r.id } })}
               >
                 <span>
-                  <strong>{SPIELE.find((s) => s.art === r.art)!.titel}</strong>
+                  <strong>{rundenTitel(r)}</strong>
                   <small>{standText(r, abend.spieler, jetzt)}</small>
                 </span>
               </button>
@@ -82,13 +82,12 @@ export function Startseite({
       <section>
         <h2>{offen.length > 0 ? 'Noch ein Spiel' : 'Neues Spiel'}</h2>
         <div className="zeilen">
-          {SPIELE.map(({ art, titel, text }) => (
-            <button key={titel} className="zeile" disabled={!art} onClick={() => onSpiel(art!)}>
+          {(Object.keys(SPIELE) as SpielArt[]).map((art) => (
+            <button key={art} className="zeile" onClick={() => onSpiel(art)}>
               <span>
-                <strong>{titel}</strong>
-                <small>{text}</small>
+                <strong>{SPIELE[art].titel}</strong>
+                <small>{SPIELE[art].text}</small>
               </span>
-              {!art && <em>kommt bald</em>}
             </button>
           ))}
         </div>

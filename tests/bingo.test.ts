@@ -5,6 +5,7 @@ import {
   bingoPunkte,
   bingoStand,
   gewinner,
+  neuerBingoEntwurf,
   verteile,
   volleLinien,
 } from '../src/logik/bingo'
@@ -21,10 +22,7 @@ const vorrat = Array.from({ length: 40 }, (_, i) => ({
 }))
 const vorbereiten: Aktion = {
   art: 'spielVorbereiten',
-  spiel: 'bingo',
-  vorrat,
-  saat: 1,
-  jetzt: JETZT,
+  entwurf: neuerBingoEntwurf(vorrat, 1, JETZT),
 }
 const starten: Aktion = { art: 'rundeStarten', id: 'r1', saat: 2, jetzt: JETZT }
 
@@ -118,7 +116,7 @@ describe('Einträge vorbereiten', () => {
 
   it('behält den Entwurf, wenn man zwischendurch zurückgeht', () => {
     const z = spiele(
-      [{ art: 'bingoEintragDazu', text: 'Meins' }, { art: 'zurueck' }, { ...vorbereiten, saat: 77 }],
+      [{ art: 'bingoEintragDazu', text: 'Meins' }, { art: 'zurueck' }, vorbereiten],
       start,
     )
     expect(entwurf(z).eintraege[0]).toBe('Meins')

@@ -1,10 +1,13 @@
 import { bingoPunkte } from './bingo'
+import { prognosePunkte } from './prognose'
 import type { Abend, Punkte, Runde } from './typen'
 
 export function punkteDerRunde(runde: Runde): Punkte[] {
   switch (runde.art) {
     case 'bingo':
       return bingoPunkte(runde)
+    case 'prognose':
+      return prognosePunkte(runde)
   }
 }
 

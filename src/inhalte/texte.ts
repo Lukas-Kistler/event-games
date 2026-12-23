@@ -31,12 +31,10 @@ export const DERBHEITEN: { wert: Derbheit; titel: string; text: string }[] = [
   { wert: 'derb', titel: 'Derb', text: 'Nur, wenn ihr euch gut kennt.' },
 ]
 
-/** `art` fehlt, solange es ein Spiel noch nicht gibt. */
-export const SPIELE: { art?: SpielArt; titel: string; text: string }[] = [
-  { art: 'bingo', titel: 'Moment-Bingo', text: 'Abhaken, was auf dem Event passiert' },
-  { titel: 'Live-Prognosen', text: 'Tippen, was heute noch passiert' },
-  { titel: 'Wörter einbauen', text: 'Geheimes Wort ins Gespräch schmuggeln' },
-]
+export const SPIELE: Record<SpielArt, { titel: string; text: string }> = {
+  bingo: { titel: 'Moment-Bingo', text: 'Abhaken, was auf dem Event passiert' },
+  prognose: { titel: 'Live-Prognosen', text: 'Tippen, was heute noch passiert' },
+}
 
 /** Kurzer Zusatz zum Event, z. B. „26 bis 45“. */
 export function eventZusatz(event: EventWahl): string | null {
