@@ -757,18 +757,75 @@ textarea:focus {
 
 /* Prognosen */
 
-.vorschlaege button {
-  width: 100%;
-  min-height: 3.25rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--rand);
-  line-height: 1.25;
-  text-align: left;
+.eintraege .eintrag-feld {
+  flex: 1;
+  min-width: 0;
 }
 
-.vorschlaege button[aria-pressed='true'] {
+.eintrag-feld input {
+  width: 100%;
+}
+
+.fragen li {
+  padding-block: 0.375rem;
+  border-bottom: 1px solid var(--rand);
+}
+
+.eintrag-feld textarea {
+  padding: 0.5rem 0 0 0.125rem;
+  border: 0;
+  line-height: 1.25;
+}
+
+.fragetyp {
+  min-height: 3rem;
+  padding: 0 0 0.375rem;
+  color: var(--schrift-leise);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.mehr summary {
+  min-height: 3rem;
   color: var(--akzent);
   font-weight: 650;
+  line-height: 3rem;
+  cursor: pointer;
+}
+
+.fragebogen {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.frage {
+  margin-bottom: 0.5rem;
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.prognose {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+  border-radius: var(--rundung);
+  background: var(--fenster);
+}
+
+.prognose .knopf.text {
+  align-self: flex-start;
+}
+
+.prognose .tipps li {
+  min-height: 2.5rem;
+}
+
+.prognose .tipps li:last-child {
+  border-bottom: 0;
 }
 
 .tipps li {

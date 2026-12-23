@@ -7,7 +7,7 @@ Web-App mit Mini-Games für kleine Gruppen auf Events. Grundlage ist `docs/bauan
 - Antworten auf Deutsch, Technisches kurz und einfach erklären.
 - Der Stand steht in `FORTSCHRITT.md`. Nach jedem Paket aktualisieren.
 - Ein Paket endet mit bestandenen Tests, angesehenen Screenshots (360 und 430 Pixel), Commit und Push auf `main`.
-- Nichts aus Abschnitt 10 der Bauanleitung und keine weiteren Spielideen ohne Go des Teams bauen.
+- Nichts aus Abschnitt 10 der Bauanleitung und keine weiteren Spielideen ohne Go des Teams bauen. Das Go gibt es seit dem 23.12.2026 für Hochzeit, Freundetreffen, Odds Game, Real-Life-Aufgaben und Foto-Bingo.
 - Das Repository ist öffentlich: keine echten Namen, Schlüssel oder privaten Angaben, auch nicht in Tests. Beispielnamen: Alex, Kim, Toni, Robin.
 
 ## Befehle

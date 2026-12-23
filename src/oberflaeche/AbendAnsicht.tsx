@@ -12,7 +12,8 @@ import type { Aktion } from '../logik/zustand'
 import { Startseite } from './Startseite'
 import { BingoSpiel } from './bingo/BingoSpiel'
 import { BingoVorbereiten } from './bingo/BingoVorbereiten'
-import { PrognoseSpiel } from './prognose/PrognoseSpiel'
+import { OffenePrognosen } from './prognose/OffenePrognosen'
+import { PrognoseErgebnis } from './prognose/PrognoseErgebnis'
 import { PrognoseVorbereiten } from './prognose/PrognoseVorbereiten'
 import { neueSaat } from './umgebung'
 import { WoerterSpiel } from './woerter/WoerterSpiel'
@@ -41,7 +42,7 @@ export function AbendAnsicht({
       case 'bingo':
         return neuerBingoEntwurf(textVorrat(BINGO, event, derbheit), neueSaat(), Date.now())
       case 'prognose':
-        return neuerPrognoseEntwurf()
+        return neuerPrognoseEntwurf(textVorrat(PROGNOSEN, event, derbheit), abend, neueSaat())
       case 'woerter':
         return neuerWoerterEntwurf(WOERTER, abend, neueSaat())
     }
@@ -50,6 +51,19 @@ export function AbendAnsicht({
     art: 'spielVorbereiten',
     entwurf: neuerEntwurf(spiel),
   })
+
+  const prognosen = abend.runden.filter((r) => r.art === 'prognose')
+  if (ansicht.art === 'prognosen' || (runde?.art === 'prognose' && runde.beendet === null)) {
+    return (
+      <OffenePrognosen
+        runden={prognosen}
+        spieler={spieler}
+        tu={tu}
+        zurueck={zurueck}
+        onNeue={() => tu(vorbereiten('prognose'))}
+      />
+    )
+  }
 
   if (runde) {
     const gemeinsam = {
@@ -66,7 +80,7 @@ export function AbendAnsicht({
       case 'bingo':
         return <BingoSpiel key={runde.id} runde={runde} {...gemeinsam} />
       case 'prognose':
-        return <PrognoseSpiel key={runde.id} runde={runde} {...gemeinsam} />
+        return <PrognoseErgebnis key={runde.id} runde={runde} {...gemeinsam} />
       case 'woerter':
         return <WoerterSpiel key={runde.id} runde={runde} {...gemeinsam} />
     }
@@ -83,16 +97,15 @@ export function AbendAnsicht({
             {...gemeinsam}
           />
         )
-      case 'prognose': {
-        const gefragt = new Set(abend.runden.map((r) => r.art === 'prognose' && r.frage))
+      case 'prognose':
         return (
           <PrognoseVorbereiten
             entwurf={entwurf}
-            vorrat={textVorrat(PROGNOSEN, event, derbheit).filter((v) => !gefragt.has(v.text))}
+            abend={abend}
+            vorrat={textVorrat(PROGNOSEN, event, derbheit)}
             {...gemeinsam}
           />
         )
-      }
       case 'woerter':
         return <WoerterVorbereiten entwurf={entwurf} spieler={spieler} {...gemeinsam} />
     }

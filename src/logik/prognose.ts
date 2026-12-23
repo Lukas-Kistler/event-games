@@ -1,43 +1,87 @@
+import { saeubereEintrag } from './eintrag'
 import { aktive } from './spieler'
-import type { Abend, PrognoseEntwurf, PrognoseRunde, PrognoseTyp, Punkte, Tipp } from './typen'
+import type { Abend, Frage, PrognoseEntwurf, PrognoseRunde, PrognoseTyp, Punkte, Tipp } from './typen'
 import { aufMinute, istUhrzeit, naechsterZeitpunkt } from './zeit'
+import { ausSaat, ziehe } from './zufall'
+import type { Vorschlag } from './zufall'
 
 export const MAX_FRAGE = 80
 
 const PUNKTE: Record<PrognoseTyp, number> = { jaNein: 2, uhrzeit: 3 }
 
-export function neuerPrognoseEntwurf(): PrognoseEntwurf {
-  return { art: 'prognose', typ: 'jaNein', frage: '', ende: '', einsatz: '' }
-}
+/** So viele Fragen liegen am Anfang bereit: genug für einen Durchgang, schnell getippt. */
+const VORGESCHLAGEN = 3
+export const MAX_FRAGEN = 8
 
 /** Fragen mit „Wann“ wollen eine Uhrzeit, alle anderen Ja oder Nein. */
 export function typDerFrage(frage: string): PrognoseTyp {
   return /^\s*wann\b/i.test(frage) ? 'uhrzeit' : 'jaNein'
 }
 
-export function kannPrognoseStarten(entwurf: PrognoseEntwurf): boolean {
-  return entwurf.frage.trim() !== '' && (entwurf.ende === '' || istUhrzeit(entwurf.ende))
+export function alsFrage(roh: string): Frage {
+  const text = saeubereEintrag(roh, MAX_FRAGE)
+  return { text, typ: typDerFrage(text) }
 }
 
-export function startePrognose(
+/** Vorschläge, die am selben Abend noch nicht dran waren und nicht schon dastehen */
+export function freieFragen(
+  vorrat: readonly Vorschlag[],
+  abend: Pick<Abend, 'runden'>,
+  fragen: readonly Frage[] = [],
+): Vorschlag[] {
+  const weg = new Set([
+    ...abend.runden.flatMap((r) => (r.art === 'prognose' ? [r.frage] : [])),
+    ...fragen.map((f) => f.text),
+  ])
+  return vorrat.filter((v) => !weg.has(v.text))
+}
+
+export function neuerPrognoseEntwurf(
+  vorrat: readonly Vorschlag[],
+  abend: Pick<Abend, 'runden'>,
+  saat: number,
+): PrognoseEntwurf {
+  const gezogen = ziehe(freieFragen(vorrat, abend), VORGESCHLAGEN, ausSaat(saat))
+  return { art: 'prognose', fragen: gezogen.map((v) => alsFrage(v.text)), ende: '', einsatz: '' }
+}
+
+export function kannPrognoseStarten(entwurf: PrognoseEntwurf): boolean {
+  return entwurf.fragen.length > 0 && (entwurf.ende === '' || istUhrzeit(entwurf.ende))
+}
+
+/** Aus jeder Frage wird eine eigene Runde, damit jede für sich aufgelöst werden kann. */
+export function startePrognosen(
   entwurf: PrognoseEntwurf,
   abend: Abend,
   start: { id: string; jetzt: number },
-): PrognoseRunde | null {
-  if (!kannPrognoseStarten(entwurf)) return null
-  return {
+): PrognoseRunde[] {
+  if (!kannPrognoseStarten(entwurf)) return []
+  return entwurf.fragen.map(({ text, typ }, i) => ({
     art: 'prognose',
-    id: start.id,
+    id: i === 0 ? start.id : `${start.id}-${i}`,
     einsatz: entwurf.einsatz.trim(),
     begonnen: start.jetzt,
     beendet: null,
-    typ: entwurf.typ,
-    frage: entwurf.frage.replace(/\s+/g, ' ').trim().slice(0, MAX_FRAGE),
+    typ,
+    frage: text,
     ende: entwurf.ende ? naechsterZeitpunkt(entwurf.ende, start.jetzt) : null,
     teilnehmer: aktive(abend.spieler).map((s) => s.id),
     tipps: [],
     ergebnis: null,
-  }
+  }))
+}
+
+export function offenePrognosen(abend: Pick<Abend, 'runden'>): PrognoseRunde[] {
+  return abend.runden.filter((r) => r.art === 'prognose' && r.beendet === null) as PrognoseRunde[]
+}
+
+/** Wer als Nächstes das Handy bekommt und welche Fragen dann alle auf einmal dran sind. */
+export function naechsterTipper(
+  offen: readonly PrognoseRunde[],
+): { spielerId: string; runden: PrognoseRunde[] } | null {
+  const spielerId = offen.flatMap(ohneTipp)[0]
+  if (!spielerId) return null
+  return { spielerId, runden: offen.filter((r) => ohneTipp(r).includes(spielerId)) }
 }
 
 /** Wer noch tippen muss, in der Reihenfolge, in der das Handy herumgeht. */

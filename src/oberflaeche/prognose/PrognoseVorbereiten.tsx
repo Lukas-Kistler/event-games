@@ -1,114 +1,118 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import type { Dispatch } from 'react'
-import { MAX_FRAGE, kannPrognoseStarten, typDerFrage } from '../../logik/prognose'
-import type { Derbheit, PrognoseEntwurf } from '../../logik/typen'
+import {
+  MAX_FRAGE,
+  MAX_FRAGEN,
+  alsFrage,
+  freieFragen,
+  kannPrognoseStarten,
+} from '../../logik/prognose'
+import type { Abend, Derbheit, Frage, PrognoseEntwurf } from '../../logik/typen'
 import { ausSaat, ziehe } from '../../logik/zufall'
 import type { Vorschlag } from '../../logik/zufall'
 import type { Aktion } from '../../logik/zustand'
-import { Auswahl } from '../Auswahl'
+import { EigenerEintrag, EintragZeile } from '../Eintraege'
 import { EinsatzFeld } from '../EinsatzFeld'
 import { Schirm } from '../Schirm'
 import { neueId, neueSaat } from '../umgebung'
 
-const JE_SEITE = 5
-
 export function PrognoseVorbereiten({
   entwurf,
+  abend,
   derbheit,
   vorrat,
   tu,
   zurueck,
 }: {
   entwurf: PrognoseEntwurf
+  abend: Abend
   derbheit: Derbheit
   vorrat: readonly Vorschlag[]
   tu: Dispatch<Aktion>
   zurueck: () => void
 }) {
-  const { frage, typ, ende, einsatz } = entwurf
-  const frageId = useId()
+  const { fragen, ende, einsatz } = entwurf
   const endeId = useId()
-  const [stapel] = useState(() => ziehe(vorrat, vorrat.length, ausSaat(neueSaat())))
-  const [ab, setAb] = useState(0)
-  const seite = stapel.slice(ab, ab + JE_SEITE)
-  const aendere = (neu: Partial<Omit<PrognoseEntwurf, 'art'>>) =>
-    tu({ art: 'entwurfGeaendert', neu })
+  const texte = fragen.map((f) => f.text)
+  const frei = freieFragen(vorrat, abend, fragen)
+  const setze = (neu: Frage[]) => tu({ art: 'entwurfGeaendert', neu: { fragen: neu } })
+  const ersetze = (alt: Frage, neu: Frage) => setze(fragen.map((f) => (f === alt ? neu : f)))
+  const ziehEine = () => alsFrage(ziehe(frei, 1, ausSaat(neueSaat()))[0]!.text)
+  const voll = fragen.length >= MAX_FRAGEN
 
   return (
     <Schirm titel="Live-Prognosen" onZurueck={zurueck}>
-      <div>
-        <label htmlFor={frageId} className="feldname">
-          Was tippt ihr?
-        </label>
-        <textarea
-          id={frageId}
-          rows={2}
-          maxLength={MAX_FRAGE}
-          placeholder="Eigene Frage oder ein Vorschlag von unten"
-          value={frage}
-          onChange={(e) => {
-            const neu = e.target.value
-            // Nur beim Wechsel zu „Wann …“ und zurück, sonst gilt die eigene Wahl.
-            const wechsel = typDerFrage(neu) !== typDerFrage(frage)
-            aendere({ frage: neu, typ: wechsel ? typDerFrage(neu) : typ })
-          }}
-        />
-      </div>
-
+      <p>Das Handy geht einmal herum, jeder tippt alles in einem Rutsch.</p>
       <section>
-        <div className="abschnittkopf">
-          <h2>Vorschläge</h2>
-          {stapel.length > JE_SEITE && (
-            <button
-              className="knopf text"
-              onClick={() => setAb(ab + JE_SEITE < stapel.length ? ab + JE_SEITE : 0)}
+        <ul className="eintraege fragen">
+          {fragen.map((f) => (
+            <EintragZeile
+              key={f.text}
+              text={f.text}
+              alle={texte}
+              maxLaenge={MAX_FRAGE}
+              lang
+              onAendern={(neu) => ersetze(f, alsFrage(neu))}
+              onWuerfeln={frei.length > 0 ? () => ersetze(f, ziehEine()) : undefined}
+              onWeg={() => setze(fragen.filter((x) => x !== f))}
             >
-              Andere zeigen
-            </button>
-          )}
-        </div>
-        <ul className="vorschlaege">
-          {seite.map(({ text }) => (
-            <li key={text}>
               <button
-                aria-pressed={text === frage}
-                onClick={() => aendere({ frage: text, typ: typDerFrage(text) })}
+                className="fragetyp"
+                aria-label={`„${f.text}“: ${f.typ === 'uhrzeit' ? 'Uhrzeit' : 'Ja oder Nein'}, ändern`}
+                onClick={() =>
+                  ersetze(f, { ...f, typ: f.typ === 'uhrzeit' ? 'jaNein' : 'uhrzeit' })
+                }
               >
-                {text}
+                {f.typ === 'uhrzeit' ? 'Uhrzeit' : 'Ja oder Nein'}
               </button>
-            </li>
+            </EintragZeile>
           ))}
         </ul>
+        {!voll && frei.length > 0 && (
+          <button className="knopf text" onClick={() => setze([...fragen, ziehEine()])}>
+            Noch ein Vorschlag
+          </button>
+        )}
       </section>
+      {!voll && (
+        <EigenerEintrag
+          titel="Eigene Frage"
+          alle={texte}
+          maxLaenge={MAX_FRAGE}
+          onDazu={(text) => setze([...fragen, alsFrage(text)])}
+        />
+      )}
 
-      <Auswahl
-        titel="So wird getippt"
-        wert={typ}
-        optionen={[
-          { wert: 'jaNein', titel: 'Ja oder Nein' },
-          { wert: 'uhrzeit', titel: 'Uhrzeit' },
-        ]}
-        onWahl={(t) => aendere({ typ: t })}
-      />
-      <div className="zeitfeld">
-        <label htmlFor={endeId}>Muss passieren bis, wenn ihr wollt</label>
-        <div className="zeitfeld-zeile">
-          <input
-            id={endeId}
-            type="time"
-            value={ende}
-            onChange={(e) => aendere({ ende: e.target.value })}
-          />
-          {ende && (
-            <button className="knopf text" onClick={() => aendere({ ende: '' })}>
-              Ohne Ende
-            </button>
-          )}
+      <details className="mehr">
+        <summary>Ende und Einsatz</summary>
+        <div className="zeitfeld">
+          <label htmlFor={endeId}>Muss passieren bis</label>
+          <div className="zeitfeld-zeile">
+            <input
+              id={endeId}
+              type="time"
+              value={ende}
+              onChange={(e) => tu({ art: 'entwurfGeaendert', neu: { ende: e.target.value } })}
+            />
+            {ende && (
+              <button
+                className="knopf text"
+                onClick={() => tu({ art: 'entwurfGeaendert', neu: { ende: '' } })}
+              >
+                Ohne Ende
+              </button>
+            )}
+          </div>
         </div>
-      </div>
-      <EinsatzFeld wert={einsatz} derbheit={derbheit} onAendern={(e) => aendere({ einsatz: e })} />
+        <EinsatzFeld
+          titel="Einsatz für jede Frage"
+          wert={einsatz}
+          derbheit={derbheit}
+          onAendern={(e) => tu({ art: 'entwurfGeaendert', neu: { einsatz: e } })}
+        />
+      </details>
 
-      <div className="klebt">
+      <div className="fuss klebt">
         <button
           className="knopf haupt"
           disabled={!kannPrognoseStarten(entwurf)}
@@ -116,7 +120,11 @@ export function PrognoseVorbereiten({
             tu({ art: 'rundeStarten', id: neueId(), saat: neueSaat(), jetzt: Date.now() })
           }
         >
-          {frage.trim() ? 'Jetzt tippen' : 'Erst eine Frage wählen'}
+          {fragen.length === 0
+            ? 'Erst eine Frage dazu'
+            : fragen.length === 1
+              ? 'Frage tippen'
+              : `${fragen.length} Fragen tippen`}
         </button>
       </div>
     </Schirm>

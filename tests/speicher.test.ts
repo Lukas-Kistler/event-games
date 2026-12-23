@@ -43,7 +43,12 @@ describe('Speicher', () => {
         { art: 'rundeStarten', id: 'r2', saat: 3, jetzt: JETZT },
         {
           art: 'spielVorbereiten',
-          entwurf: { art: 'prognose', typ: 'uhrzeit', frage: 'Wann?', ende: '23:00', einsatz: '' },
+          entwurf: {
+            art: 'prognose',
+            fragen: [{ typ: 'uhrzeit', text: 'Wann?' }],
+            ende: '23:00',
+            einsatz: '',
+          },
         },
         { art: 'rundeStarten', id: 'r3', saat: 4, jetzt: JETZT },
         { art: 'prognoseGetippt', id: 'r3', spielerId: 's0', tipp: JETZT + 60_000 },
@@ -85,6 +90,19 @@ describe('Speicher', () => {
     const a = ablage({ [SCHLUESSEL]: JSON.stringify({ version: 1, zustand }) })
     expect(lade(a)).toEqual(laufenderAbend())
     expect(a.daten.has(SCHLUESSEL_UNLESBAR)).toBe(false)
+  })
+
+  it('übernimmt eine vorbereitete Prognose aus Version 2', () => {
+    const { entwurf, abend } = laufenderAbend()
+    const prognose = { art: 'prognose', typ: 'jaNein', frage: 'Regnet es?', ende: '', einsatz: 'X' }
+    const zustand = { entwurf, abend: { ...abend, entwurf: prognose, ansicht: { art: 'entwurf' } } }
+    const a = ablage({ [SCHLUESSEL]: JSON.stringify({ version: 2, zustand }) })
+    expect(lade(a).abend!.entwurf).toEqual({
+      art: 'prognose',
+      fragen: [{ text: 'Regnet es?', typ: 'jaNein' }],
+      ende: '',
+      einsatz: 'X',
+    })
   })
 
   it('beginnt ohne gespeicherten Stand von vorn', () => {

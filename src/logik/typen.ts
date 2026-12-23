@@ -76,10 +76,15 @@ export interface PrognoseRunde extends RundeBasis {
   ergebnis: Tipp | null
 }
 
+export interface Frage {
+  text: string
+  typ: PrognoseTyp
+}
+
 export interface PrognoseEntwurf {
   art: 'prognose'
-  typ: PrognoseTyp
-  frage: string
+  /** Alle werden in einem Durchgang getippt und danach einzeln aufgelöst. */
+  fragen: Frage[]
   /** Uhrzeit wie „23:00“ oder leer für kein Ende */
   ende: string
   einsatz: string
@@ -133,7 +138,12 @@ export type SpielEntwurf = BingoEntwurf | PrognoseEntwurf | WoerterEntwurf
 export type SpielArt = Runde['art']
 
 /** Welcher Bildschirm des Abends offen ist. Wird mitgespeichert. */
-export type Ansicht = { art: 'start' } | { art: 'entwurf' } | { art: 'runde'; id: string }
+export type Ansicht =
+  | { art: 'start' }
+  | { art: 'entwurf' }
+  | { art: 'runde'; id: string }
+  /** Alle offenen Prognosen auf einmal */
+  | { art: 'prognosen' }
 
 export interface Abend {
   event: EventWahl

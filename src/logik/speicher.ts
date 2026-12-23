@@ -21,7 +21,7 @@ export const SCHLUESSEL_UNLESBAR = 'event-games-unlesbar'
  * Bei jeder Änderung am Aufbau von AppZustand um 1 erhöhen und unten in
  * `umbauten` eintragen, wie aus dem alten Stand der neue wird.
  */
-export const VERSION = 2
+export const VERSION = 3
 
 type Stand = Record<string, unknown>
 
@@ -34,6 +34,18 @@ const umbauten: Record<number, (alt: Stand) => Stand> = {
     return {
       ...alt,
       abend: { ...abend, runden: [], entwurf: null, ansicht: { art: 'start' } },
+    }
+  },
+  // Bis Version 2 wurde immer nur eine Prognose auf einmal vorbereitet.
+  2: (alt) => {
+    const { abend } = alt
+    if (!istObjekt(abend) || !istObjekt(abend.entwurf) || abend.entwurf.art !== 'prognose') {
+      return alt
+    }
+    const { frage, typ, ...rest } = abend.entwurf
+    return {
+      ...alt,
+      abend: { ...abend, entwurf: { ...rest, fragen: frage ? [{ text: frage, typ }] : [] } },
     }
   },
 }
@@ -113,8 +125,7 @@ const prognoseRunde = objekt({
 
 const prognoseEntwurf = objekt({
   art: wert('prognose'),
-  typ,
-  frage: text,
+  fragen: liste(objekt({ text, typ })),
   ende: text,
   einsatz: text,
 })
@@ -160,7 +171,7 @@ const abend = objekt({
   runden: liste(eines(bingoRunde, prognoseRunde, woerterRunde)),
   entwurf: oderNull(eines(bingoEntwurf, prognoseEntwurf, woerterEntwurf)),
   ansicht: eines(
-    objekt({ art: wert('start', 'entwurf') }),
+    objekt({ art: wert('start', 'entwurf', 'prognosen') }),
     objekt({ art: wert('runde'), id: text }),
   ),
   begonnen: zahl,

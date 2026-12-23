@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Dispatch } from 'react'
 import { DERBHEITEN, EVENTS, SPIELE, eventZusatz } from '../inhalte/texte'
 import { rangliste } from '../logik/rangliste'
+import { offenePrognosen } from '../logik/prognose'
 import { beendete, laufende, punkteDesAbends } from '../logik/runden'
 import type { Abend, SpielArt } from '../logik/typen'
 import type { Aktion } from '../logik/zustand'
@@ -11,7 +12,7 @@ import { DerbheitWahl } from './DerbheitWahl'
 import { GespielteRunden } from './GespielteRunden'
 import { Rangliste } from './Rangliste'
 import { SpielerBlatt } from './SpielerBlatt'
-import { rundenTitel, standText } from './rundenText'
+import { prognosenText, rundenTitel, standText } from './rundenText'
 import { useJetzt } from './umgebung'
 
 export function Startseite({
@@ -30,6 +31,8 @@ export function Startseite({
   const zu = () => setBlatt(null)
   const jetzt = useJetzt()
   const offen = laufende(abend)
+  const prognosen = offenePrognosen(abend)
+  const andere = offen.filter((r) => r.art !== 'prognose')
   const oeffne = (id: string) => vor({ art: 'gehe', ansicht: { art: 'runde', id } })
   const zusatz = eventZusatz(abend.event)
   const derbheit = DERBHEITEN.find((d) => d.wert === abend.derbheit)!.titel
@@ -55,7 +58,20 @@ export function Startseite({
         <section>
           <h2>Läuft gerade</h2>
           <div className="zeilen">
-            {offen.map((r) => (
+            {prognosen.length > 0 && (
+              <button
+                className="zeile"
+                onClick={() => vor({ art: 'gehe', ansicht: { art: 'prognosen' } })}
+              >
+                <span>
+                  <strong>
+                    {prognosen.length === 1 ? '1 Prognose' : `${prognosen.length} Prognosen`}
+                  </strong>
+                  <small>{prognosenText(prognosen, abend.spieler, jetzt)}</small>
+                </span>
+              </button>
+            )}
+            {andere.map((r) => (
               <button
                 key={r.id}
                 className="zeile"

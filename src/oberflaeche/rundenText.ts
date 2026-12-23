@@ -1,6 +1,6 @@
 import { SPIELE } from '../inhalte/texte'
 import { bingoStand, gemeinsameLinien, gewinner } from '../logik/bingo'
-import { ohneTipp, treffer } from '../logik/prognose'
+import { naechsterTipper, treffer } from '../logik/prognose'
 import { station, woerterEnde } from '../logik/woerter'
 import type {
   BingoRunde,
@@ -86,6 +86,21 @@ export function rundenTitel(runde: Runde): string {
   return runde.art === 'prognose' ? runde.frage : SPIELE[runde.art].titel
 }
 
+/** Eine Zeile zu allen offenen Prognosen zusammen */
+export function prognosenText(
+  offen: readonly PrognoseRunde[],
+  spieler: readonly Spieler[],
+  jetzt: number,
+): string {
+  const dran = naechsterTipper(offen)
+  if (dran) return `${nameVon(dran.spielerId, spieler)} muss noch tippen`
+  const abgelaufen = offen.filter((r) => r.ende !== null && jetzt > r.ende).length
+  if (abgelaufen > 0) return 'Zeit ist um, jetzt auflösen'
+  const [erste, ...weitere] = offen
+  if (!erste) return ''
+  return weitere.length === 0 ? erste.frage : `${erste.frage} Und ${weitere.length} weitere.`
+}
+
 /** Eine Zeile zum Stand der Runde, für die Startseite des Abends */
 export function standText(runde: Runde, spieler: readonly Spieler[], jetzt: number): string {
   switch (runde.art) {
@@ -101,13 +116,8 @@ export function standText(runde: Runde, spieler: readonly Spieler[], jetzt: numb
       if (stand === 'verpasst' || runde.beendet !== null) return 'Nicht geschafft'
       return `${linienText(runde)}, Zeit bis ${alsUhrzeit(runde.ziel.ende)}`
     }
-    case 'prognose': {
-      if (runde.beendet !== null) return prognoseErgebnis(runde, spieler)
-      const [dran] = ohneTipp(runde)
-      if (dran) return `${nameVon(dran, spieler)} muss noch tippen`
-      if (runde.ende === null) return 'Alle haben getippt'
-      return jetzt > runde.ende ? 'Zeit ist um, jetzt auflösen' : `Zählt bis ${alsUhrzeit(runde.ende)}`
-    }
+    case 'prognose':
+      return prognoseErgebnis(runde, spieler)
     case 'woerter': {
       if (runde.beendet !== null) return woerterErgebnis(runde, spieler)
       const hier = station(runde)

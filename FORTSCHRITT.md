@@ -24,7 +24,8 @@ Diese Einzelheiten lässt die Bauanleitung offen. Das Team kann sie jederzeit ä
 
 - Läuft eine Zeit bei gesperrtem Handy ab, zeigt die App das beim nächsten Öffnen.
 - Bingo: Spielt ihr nach dem ersten Bingo weiter, bringen spätere Bingos keine Punkte mehr.
-- Prognosen: Jede hat ihren eigenen Einsatz. Wer nicht mittippen will, wird übersprungen. Verglichen werden ganze Minuten. Was nach dem festgelegten Ende passiert, gilt als nicht passiert.
+- Prognosen: Drei Vorschläge liegen bereit. Das Handy geht nur einmal herum und jeder tippt alle Fragen auf einer Seite, danach wird jede einzeln aufgelöst (nach dem ersten Test geändert).
+- Prognosen: Der Einsatz gilt für jede Frage einzeln. Wer nicht mittippen will, wird übersprungen. Verglichen werden ganze Minuten. Was nach dem festgelegten Ende passiert, gilt als nicht passiert.
 - Prognosen: Beim Tippen ist immer die nächste passende Uhrzeit gemeint, beim Auflösen die letzte.
 - Wörter: Im Topf liegen 24 Vorschläge, 8 je Stufe. Eigene Wörter kommen zuerst dran, am selben Abend wiederholt sich keins.
 - Wörter: Mit Zeugen wandert das Handy im Kreis, die erste Person schaut am Ende noch einmal kurz rein. Wer am Ende nichts angetippt hat, hat es nicht geschafft.

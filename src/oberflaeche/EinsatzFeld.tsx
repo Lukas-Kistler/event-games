@@ -6,10 +6,12 @@ import { ausSaat, mische } from '../logik/zufall'
 import { neueSaat } from './umgebung'
 
 export function EinsatzFeld({
+  titel = 'Einsatz, wenn ihr wollt',
   wert,
   derbheit,
   onAendern,
 }: {
+  titel?: string
   wert: string
   derbheit: Derbheit
   onAendern: (text: string) => void
@@ -22,7 +24,7 @@ export function EinsatzFeld({
   return (
     <div>
       <div className="abschnittkopf">
-        <label htmlFor={id}>Einsatz, wenn ihr wollt</label>
+        <label htmlFor={id}>{titel}</label>
         <button
           className="knopf text"
           onClick={() =>

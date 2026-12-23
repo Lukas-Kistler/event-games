@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import type { Dispatch } from 'react'
 import {
   EMPFOHLEN,
@@ -7,102 +7,14 @@ import {
   MAX_ZIEL,
   kannBingoStarten,
 } from '../../logik/bingo'
-import { MAX_EINTRAGSLAENGE, pruefeEintrag } from '../../logik/eintrag'
 import type { BingoEntwurf, Derbheit } from '../../logik/typen'
 import type { Vorschlag } from '../../logik/zufall'
 import type { Aktion } from '../../logik/zustand'
 import { Auswahl } from '../Auswahl'
+import { EigenerEintrag, EintragZeile } from '../Eintraege'
 import { EinsatzFeld } from '../EinsatzFeld'
 import { Schirm } from '../Schirm'
-import { Kreuz, Wuerfel } from '../Symbole'
 import { neueId, neueSaat } from '../umgebung'
-
-function EintragZeile({
-  text,
-  alle,
-  tu,
-  onWuerfeln,
-}: {
-  text: string
-  alle: readonly string[]
-  tu: Dispatch<Aktion>
-  onWuerfeln: () => void
-}) {
-  const [neu, setNeu] = useState(text)
-  return (
-    <li>
-      <input
-        aria-label={`Eintrag „${text}“ ändern`}
-        value={neu}
-        maxLength={MAX_EINTRAGSLAENGE}
-        autoComplete="off"
-        enterKeyHint="done"
-        onChange={(e) => setNeu(e.target.value)}
-        onBlur={() => {
-          if (pruefeEintrag(neu, alle.filter((e) => e !== text))) setNeu(text)
-          else tu({ art: 'bingoEintragGeaendert', alt: text, neu })
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur()
-        }}
-      />
-      <button className="knopf bild" aria-label={`„${text}“ neu würfeln`} onClick={onWuerfeln}>
-        <Wuerfel />
-      </button>
-      <button
-        className="knopf bild"
-        aria-label={`„${text}“ löschen`}
-        onClick={() => tu({ art: 'bingoEintragWeg', text })}
-      >
-        <Kreuz />
-      </button>
-    </li>
-  )
-}
-
-function EigenerEintrag({ alle, tu }: { alle: readonly string[]; tu: Dispatch<Aktion> }) {
-  const [text, setText] = useState('')
-  const [doppelt, setDoppelt] = useState(false)
-  const id = useId()
-
-  const eintragen = () => {
-    const fehler = pruefeEintrag(text, alle)
-    setDoppelt(fehler === 'doppelt')
-    if (fehler) return
-    tu({ art: 'bingoEintragDazu', text })
-    setText('')
-  }
-
-  return (
-    <form
-      className="namenfeld"
-      onSubmit={(e) => {
-        e.preventDefault()
-        eintragen()
-      }}
-    >
-      <label htmlFor={id}>Eigener Eintrag</label>
-      <div className="namenfeld-zeile">
-        <input
-          id={id}
-          value={text}
-          maxLength={MAX_EINTRAGSLAENGE}
-          autoComplete="off"
-          enterKeyHint="next"
-          onChange={(e) => {
-            setText(e.target.value)
-            setDoppelt(false)
-          }}
-          onBlur={eintragen}
-        />
-        <button className="knopf zweit">Dazu</button>
-      </div>
-      <p className="meldung" role="status">
-        {doppelt && 'Den Eintrag gibt es schon.'}
-      </p>
-    </form>
-  )
-}
 
 export function BingoVorbereiten({
   entwurf,
@@ -169,15 +81,21 @@ export function BingoVorbereiten({
             Alle neu würfeln
           </button>
         </div>
-        {n < MAX_EINTRAEGE && <EigenerEintrag alle={eintraege} tu={tu} />}
+        {n < MAX_EINTRAEGE && (
+          <EigenerEintrag
+            alle={eintraege}
+            onDazu={(text) => tu({ art: 'bingoEintragDazu', text })}
+          />
+        )}
         <ul className="eintraege">
           {eintraege.map((text) => (
             <EintragZeile
               key={text}
               text={text}
               alle={eintraege}
-              tu={tu}
+              onAendern={(neu) => tu({ art: 'bingoEintragGeaendert', alt: text, neu })}
               onWuerfeln={() => wuerfeln(text)}
+              onWeg={() => tu({ art: 'bingoEintragWeg', text })}
             />
           ))}
         </ul>

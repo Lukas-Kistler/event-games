@@ -150,19 +150,22 @@ test('volle Runde mit langen Namen und vielen Punkten passt aufs Display', async
   await page.getByRole('button', { name: 'Fertig' }).tap()
 
   await page.getByRole('button', { name: /^Live-Prognosen/ }).tap()
-  await page.getByLabel('Was tippt ihr?').fill('Wann '.padEnd(79, 'xyz ') + '?')
+  await page.getByLabel('Eigene Frage').fill('Wann '.padEnd(79, 'xyz ') + '?')
+  await page.getByRole('button', { name: 'Dazu' }).tap()
+  await page.getByText('Ende und Einsatz').tap()
   await page.getByRole('button', { name: 'Vorschlag', exact: true }).tap()
-  await page.getByRole('button', { name: 'Jetzt tippen' }).tap()
+  await page.getByRole('button', { name: '4 Fragen tippen' }).tap()
   await pruefeBild(page, info, '15-voll-weitergabe')
   for (let i = 0; i < 9; i++) {
     await page.getByRole('button', { name: /^Ich bin/ }).tap()
-    await page.getByRole('button', { name: 'Passiert nicht' }).tap()
-    await page.getByRole('button', { name: 'Tipp abgeben' }).tap()
+    for (const nie of await page.getByRole('button', { name: /^(Nein|Passiert nicht)$/ }).all())
+      await nie.tap()
+    await page.getByRole('button', { name: 'Tipps abgeben' }).tap()
   }
-  await page.getByRole('button', { name: 'Nicht passiert' }).tap()
-  await expect(page.locator(h1)).toContainText('lagen richtig!')
+  await page.getByRole('button', { name: 'Passiert nicht' }).last().tap()
+  await expect(page.getByText('Alle lagen richtig!')).toBeVisible()
   await pruefeBild(page, info, '16-voll-prognose')
-  await page.locator('.fuss').getByRole('button', { name: 'Zum Abend' }).tap()
+  await page.getByRole('button', { name: 'Zum Abend' }).tap()
 
   await page.getByRole('button', { name: /^Wörter einbauen/ }).tap()
   await page.getByRole('button', { name: 'Eigenes Wort' }).tap()
@@ -179,7 +182,7 @@ test('volle Runde mit langen Namen und vielen Punkten passt aufs Display', async
   await expect(page.locator('.gespielt li')).toHaveCount(21)
   // Eine beendete Runde lässt sich später noch einmal ansehen.
   await page.locator('.gespielt button').first().tap()
-  await expect(page.locator(h1)).toContainText('lagen richtig!')
+  await expect(page.locator(h1)).toHaveText('Alle lagen richtig!')
   await page.goBack()
 
   await page.getByRole('button', { name: 'Abend beenden' }).tap()

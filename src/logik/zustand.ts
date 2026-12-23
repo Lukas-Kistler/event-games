@@ -1,6 +1,6 @@
 import { reduziereBingo, starteBingo } from './bingo'
 import type { BingoAktion } from './bingo'
-import { reduzierePrognose, startePrognose } from './prognose'
+import { reduzierePrognose, startePrognosen } from './prognose'
 import type { PrognoseAktion } from './prognose'
 import { reduziereTopf, reduziereWoerter, starteWoerter } from './woerter'
 import type { TopfAktion, WoerterAktion } from './woerter'
@@ -60,6 +60,8 @@ export type Aktion =
   | { art: 'rundeVerwerfen'; id: string }
   | BingoAktion
   | PrognoseAktion
+  /** Löscht eine offene Prognose, ohne den Bildschirm zu wechseln. */
+  | { art: 'prognoseWeg'; id: string }
   | TopfAktion
   | WoerterAktion
 
@@ -108,19 +110,21 @@ function aendereAbend(z: AppZustand, aendere: (a: Abend) => Abend): AppZustand {
   return abend === z.abend ? z : { ...z, abend }
 }
 
+const einzeln = (runde: Runde | null): Runde[] => (runde ? [runde] : [])
+
 function starte(
   abend: Abend,
   start: { id: string; saat: number; jetzt: number },
-): Runde | null {
+): Runde[] {
   switch (abend.entwurf?.art) {
     case 'bingo':
-      return starteBingo(abend.entwurf, abend, start)
+      return einzeln(starteBingo(abend.entwurf, abend, start))
     case 'prognose':
-      return startePrognose(abend.entwurf, abend, start)
+      return startePrognosen(abend.entwurf, abend, start)
     case 'woerter':
-      return starteWoerter(abend.entwurf, abend, start)
+      return einzeln(starteWoerter(abend.entwurf, abend, start))
     default:
-      return null
+      return []
   }
 }
 
@@ -260,13 +264,14 @@ export function reduziere(z: AppZustand, aktion: Aktion): AppZustand {
 
     case 'rundeStarten':
       return aendereAbend(z, (a) => {
-        const runde = starte(a, aktion)
+        const [runde, ...weitere] = starte(a, aktion)
         if (!runde || a.runden.some((r) => r.id === runde.id)) return a
         return {
           ...a,
-          runden: [...a.runden, runde],
+          runden: [...a.runden, runde, ...weitere],
           entwurf: null,
-          ansicht: { art: 'runde', id: runde.id },
+          ansicht:
+            runde.art === 'prognose' ? { art: 'prognosen' } : { art: 'runde', id: runde.id },
         }
       })
 
@@ -283,6 +288,12 @@ export function reduziere(z: AppZustand, aktion: Aktion): AppZustand {
         ...a,
         runden: a.runden.filter((r) => r.id !== aktion.id),
         ansicht: { art: 'start' },
+      }))
+
+    case 'prognoseWeg':
+      return aendereAbend(z, (a) => ({
+        ...a,
+        runden: a.runden.filter((r) => r.id !== aktion.id || r.beendet !== null),
       }))
 
     case 'prognoseGetippt':

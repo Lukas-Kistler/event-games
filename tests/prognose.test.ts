@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { ohneTipp, treffer, typDerFrage } from '../src/logik/prognose'
+import {
+  alsFrage,
+  naechsterTipper,
+  neuerPrognoseEntwurf,
+  offenePrognosen,
+  ohneTipp,
+  treffer,
+  typDerFrage,
+} from '../src/logik/prognose'
 import { punkteDesAbends } from '../src/logik/runden'
-import type { AppZustand, PrognoseEntwurf, PrognoseRunde, Tipp } from '../src/logik/typen'
+import type { AppZustand, PrognoseEntwurf, PrognoseRunde, PrognoseTyp, Tipp } from '../src/logik/typen'
 import { MINUTE } from '../src/logik/zeit'
 import type { Aktion } from '../src/logik/zustand'
 import { laufenderAbend, spiele } from './hilfe'
@@ -10,14 +18,14 @@ import { laufenderAbend, spiele } from './hilfe'
 const um = (h: number, m = 0, s = 0) => new Date(2026, 11, 31, h, m, s).getTime()
 const START = um(22)
 
-function starte(neu: Partial<PrognoseEntwurf> = {}, von = laufenderAbend()): AppZustand {
+type Neu = { typ?: PrognoseTyp; frage?: string; ende?: string }
+
+function starte({ typ = 'uhrzeit', frage = 'Wann singt jemand?', ende = '' }: Neu = {}, von = laufenderAbend()): AppZustand {
   const entwurf: PrognoseEntwurf = {
     art: 'prognose',
-    typ: 'uhrzeit',
-    frage: 'Wann singt jemand?',
-    ende: '',
+    fragen: [{ text: frage, typ }],
+    ende,
     einsatz: '',
-    ...neu,
   }
   return spiele(
     [
@@ -116,13 +124,59 @@ describe('Ablauf', () => {
   it('erlaubt mehrere offene Prognosen und mischt sie nicht', () => {
     const zwei = spiele(
       [
-        { art: 'spielVorbereiten', entwurf: { art: 'prognose', typ: 'jaNein', frage: 'B?', ende: '', einsatz: '' } },
+        { art: 'spielVorbereiten', entwurf: { art: 'prognose', fragen: [{ typ: 'jaNein', text: 'B?' }], ende: '', einsatz: '' } },
         { art: 'rundeStarten', id: 'p2', saat: 1, jetzt: START + MINUTE },
       ],
       starte(),
     )
     const z = tippe(zwei, um(23))
     expect(z.abend!.runden.map((r) => (r as PrognoseRunde).tipps.length)).toEqual([1, 0])
+  })
+
+  it('macht aus mehreren Fragen mehrere Runden, die einzeln aufgelöst werden', () => {
+    const fragen = [alsFrage('Wann A?'), alsFrage('B?'), alsFrage('C?')]
+    const entwurf: PrognoseEntwurf = { art: 'prognose', fragen, ende: '', einsatz: 'X' }
+    let z = spiele(
+      [
+        { art: 'spielVorbereiten', entwurf },
+        { art: 'rundeStarten', id: 'p1', saat: 1, jetzt: START },
+      ],
+      laufenderAbend(),
+    )
+    const offen = () => offenePrognosen(z.abend!)
+    expect(z.abend!.ansicht).toEqual({ art: 'prognosen' })
+    expect(offen().map((r) => r.typ)).toEqual(['uhrzeit', 'jaNein', 'jaNein'])
+    expect(new Set(offen().map((r) => r.id)).size).toBe(3)
+
+    // Das Handy geht nur einmal herum: Jeder bekommt alle Fragen auf einmal.
+    for (const id of ['s0', 's1', 's2']) {
+      const dran = naechsterTipper(offen())!
+      expect(dran.spielerId).toBe(id)
+      expect(dran.runden).toHaveLength(3)
+      z = spiele(
+        dran.runden.map((r): Aktion => ({ art: 'prognoseGetippt', id: r.id, spielerId: id, tipp: 'nie' })),
+        z,
+      )
+    }
+    expect(naechsterTipper(offen())).toBeNull()
+
+    const zweite = offen()[1]!.id
+    z = spiele([{ art: 'prognoseAufgeloest', id: zweite, ergebnis: 'nie', jetzt: um(23) }], z)
+    expect(offen()).toHaveLength(2)
+    expect(punkte(z)).toEqual([['s0', 2], ['s1', 2], ['s2', 2]])
+    // Löschen trifft nur offene Prognosen und lässt die anderen stehen.
+    z = spiele([{ art: 'prognoseWeg', id: zweite }, { art: 'prognoseWeg', id: 'p1' }], z)
+    expect(z.abend!.runden).toHaveLength(2)
+    expect(z.abend!.ansicht).toEqual({ art: 'prognosen' })
+  })
+
+  it('schlägt drei Fragen vor, die am Abend noch nicht dran waren', () => {
+    const vorrat = ['A?', 'B?', 'C?', 'Wann singt jemand?'].map((text) => ({
+      text,
+      derbheit: 'harmlos' as const,
+    }))
+    const { fragen } = neuerPrognoseEntwurf(vorrat, starte().abend!, 1)
+    expect(fragen.map((f) => f.text).sort()).toEqual(['A?', 'B?', 'C?'])
   })
 
   it('erkennt Uhrzeit-Fragen am „Wann“', () => {
