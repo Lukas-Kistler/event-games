@@ -58,6 +58,9 @@ export function prognoseErgebnis(runde: PrognoseRunde, spieler: readonly Spieler
   const ids = treffer(runde)
   if (ids.length === 0) return 'Alle lagen daneben'
   const einer = ids.length === 1
+  if (!einer && ids.length === runde.tipps.length) {
+    return typeof runde.ergebnis === 'number' ? 'Alle waren gleich nah dran' : 'Alle lagen richtig'
+  }
   return typeof runde.ergebnis === 'number'
     ? `${namen(ids, spieler)} ${einer ? 'war' : 'waren'} am nächsten dran`
     : `${namen(ids, spieler)} ${einer ? 'lag' : 'lagen'} richtig`

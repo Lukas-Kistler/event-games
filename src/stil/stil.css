@@ -37,8 +37,9 @@ h1,
 h2 {
   font-family: var(--titelschrift);
   font-weight: 400;
+  max-width: 100%;
   text-wrap: balance;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 h1 {
@@ -439,6 +440,30 @@ input:focus {
   cursor: default;
 }
 
+.gespielt li {
+  border-bottom: 1px solid var(--rand);
+}
+
+.gespielt button {
+  width: 100%;
+  text-align: left;
+}
+
+.gespielt li > button,
+.gespielt li:not(:has(button)) {
+  padding-block: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.gespielt strong {
+  display: block;
+  font-weight: 650;
+}
+
+.gespielt span {
+  color: var(--schrift-leise);
+}
+
 /* Abschluss */
 
 .abschluss .eventbild {
@@ -635,8 +660,15 @@ textarea:focus {
 
 .knopfzeile {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-evenly;
-  gap: 1rem;
+  gap: 0 1rem;
+}
+
+.knopf.haupt,
+.knopfzeile .knopf {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .eintraege li {

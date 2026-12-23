@@ -148,8 +148,43 @@ test('volle Runde mit langen Namen und vielen Punkten passt aufs Display', async
   await page.getByRole('button', { name: 'Spieler ändern' }).tap()
   await pruefeBild(page, info, '13-voll-spieler')
   await page.getByRole('button', { name: 'Fertig' }).tap()
+
+  await page.getByRole('button', { name: /^Live-Prognosen/ }).tap()
+  await page.getByLabel('Was tippt ihr?').fill('Wann '.padEnd(79, 'xyz ') + '?')
+  await page.getByRole('button', { name: 'Vorschlag', exact: true }).tap()
+  await page.getByRole('button', { name: 'Jetzt tippen' }).tap()
+  await pruefeBild(page, info, '15-voll-weitergabe')
+  for (let i = 0; i < 9; i++) {
+    await page.getByRole('button', { name: /^Ich bin/ }).tap()
+    await page.getByRole('button', { name: 'Passiert nicht' }).tap()
+    await page.getByRole('button', { name: 'Tipp abgeben' }).tap()
+  }
+  await page.getByRole('button', { name: 'Nicht passiert' }).tap()
+  await expect(page.locator(h1)).toContainText('lagen richtig!')
+  await pruefeBild(page, info, '16-voll-prognose')
+  await page.locator('.fuss').getByRole('button', { name: 'Zum Abend' }).tap()
+
+  await page.getByRole('button', { name: /^Wörter einbauen/ }).tap()
+  await page.getByRole('button', { name: 'Eigenes Wort' }).tap()
+  await pruefeBild(page, info, '17-voll-eigenes-wort')
+  await page.getByRole('button', { name: 'Fertig' }).tap()
+  await page.getByRole('button', { name: 'Zurück' }).tap()
+
+  await page.getByRole('button', { name: /^Moment-Bingo Abhaken/ }).tap()
+  await page.getByRole('button', { name: 'Karten verteilen' }).tap()
+  await pruefeBild(page, info, '18-voll-bingo')
+  await page.getByRole('button', { name: 'Zum Abend' }).tap()
+
+  await page.getByRole('button', { name: 'Alle 21 zeigen' }).tap()
+  await expect(page.locator('.gespielt li')).toHaveCount(21)
+  // Eine beendete Runde lässt sich später noch einmal ansehen.
+  await page.locator('.gespielt button').first().tap()
+  await expect(page.locator(h1)).toContainText('lagen richtig!')
+  await page.goBack()
+
   await page.getByRole('button', { name: 'Abend beenden' }).tap()
   await page.getByRole('dialog').getByRole('button', { name: 'Abend beenden' }).tap()
+  await expect(page.locator('.gespielt li')).toHaveCount(21)
   await expect(page.locator(h1)).toContainText('gewinnen!')
   await pruefeBild(page, info, '14-voll-abschluss')
 })

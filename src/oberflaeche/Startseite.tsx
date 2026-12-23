@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import type { Dispatch } from 'react'
 import { DERBHEITEN, EVENTS, SPIELE, eventZusatz } from '../inhalte/texte'
 import { rangliste } from '../logik/rangliste'
-import { laufende, punkteDesAbends } from '../logik/runden'
+import { beendete, laufende, punkteDesAbends } from '../logik/runden'
 import type { Abend, SpielArt } from '../logik/typen'
 import type { Aktion } from '../logik/zustand'
 import { Blatt } from './Blatt'
 import { EventBild } from '../stil/EventBild'
 import { DerbheitWahl } from './DerbheitWahl'
+import { GespielteRunden } from './GespielteRunden'
 import { Rangliste } from './Rangliste'
 import { SpielerBlatt } from './SpielerBlatt'
 import { rundenTitel, standText } from './rundenText'
@@ -29,6 +30,7 @@ export function Startseite({
   const zu = () => setBlatt(null)
   const jetzt = useJetzt()
   const offen = laufende(abend)
+  const oeffne = (id: string) => vor({ art: 'gehe', ansicht: { art: 'runde', id } })
   const zusatz = eventZusatz(abend.event)
   const derbheit = DERBHEITEN.find((d) => d.wert === abend.derbheit)!.titel
 
@@ -57,7 +59,7 @@ export function Startseite({
               <button
                 key={r.id}
                 className="zeile"
-                onClick={() => vor({ art: 'gehe', ansicht: { art: 'runde', id: r.id } })}
+                onClick={() => oeffne(r.id)}
               >
                 <span>
                   <strong>{rundenTitel(r)}</strong>
@@ -93,6 +95,13 @@ export function Startseite({
         </div>
       </section>
 
+      <GespielteRunden
+        titel="Schon gespielt"
+        runden={beendete(abend)}
+        spieler={abend.spieler}
+        onRunde={oeffne}
+      />
+
       <div className="fuss">
         <button className="knopf zweit" onClick={() => setBlatt('ende')}>
           Abend beenden
@@ -116,7 +125,7 @@ export function Startseite({
       {blatt === 'ende' && (
         <Blatt titel="Abend beenden?" onZu={zu}>
           <p>
-            {offen.length > 0 && 'Was noch läuft, bringt keine Punkte mehr. '}
+            {offen.length > 0 && 'Was noch läuft, zählt so, wie es gerade steht. '}
             Danach seht ihr die Endwertung. Weiterspielen geht dann immer noch.
           </p>
           <button

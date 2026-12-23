@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { WOERTER } from '../src/inhalte/woerter'
-import { punkteDesAbends } from '../src/logik/runden'
+import { gewertete, punkteDesAbends } from '../src/logik/runden'
 import type { AppZustand, WoerterEntwurf, WoerterRunde, Wort } from '../src/logik/typen'
 import {
   neuerWoerterEntwurf,
@@ -175,6 +175,13 @@ describe('Punkte und Zeit', () => {
     const z = spiele([los, erg(0, 'geschafft'), erg(1, 'aufgeflogen')], bereit)
     expect(punkte(z).map((p) => p.spielerId)).toEqual(['s0'])
     expect(punkte(spiele([erg(0, null)], z))).toEqual([])
+  })
+
+  it('zählt am Ende des Abends mit, auch wenn die Runde noch lief', () => {
+    const z = spiele([los, erg(0, 'geschafft'), { art: 'abendBeenden', jetzt: JETZT + 1 }], bereit)
+    expect(gewertete(z.abend!)).toMatchObject([{ id: 'w1', beendet: JETZT + 1 }])
+    const ohne = spiele([los, { art: 'abendBeenden', jetzt: JETZT + 1 }], bereit)
+    expect(gewertete(ohne.abend!)).toEqual([])
   })
 
   it('startet erst, wenn alle ihr Wort kennen', () => {
