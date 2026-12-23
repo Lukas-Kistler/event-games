@@ -1,4 +1,11 @@
-import type { Altersspanne, Derbheit, EventTyp, EventWahl, FirmaArt } from '../logik/typen'
+import type {
+  Altersspanne,
+  Derbheit,
+  EventTyp,
+  EventWahl,
+  FirmaArt,
+  SpielArt,
+} from '../logik/typen'
 
 export const EVENTS: Record<EventTyp, string> = {
   geburtstag: 'Geburtstag',
@@ -24,10 +31,11 @@ export const DERBHEITEN: { wert: Derbheit; titel: string; text: string }[] = [
   { wert: 'derb', titel: 'Derb', text: 'Nur, wenn ihr euch gut kennt.' },
 ]
 
-export const SPIELE: { id: string; titel: string; text: string }[] = [
-  { id: 'bingo', titel: 'Moment-Bingo', text: 'Abhaken, was auf dem Event passiert' },
-  { id: 'prognosen', titel: 'Live-Prognosen', text: 'Tippen, was heute noch passiert' },
-  { id: 'woerter', titel: 'Wörter einbauen', text: 'Geheimes Wort ins Gespräch schmuggeln' },
+/** `art` fehlt, solange es ein Spiel noch nicht gibt. */
+export const SPIELE: { art?: SpielArt; titel: string; text: string }[] = [
+  { art: 'bingo', titel: 'Moment-Bingo', text: 'Abhaken, was auf dem Event passiert' },
+  { titel: 'Live-Prognosen', text: 'Tippen, was heute noch passiert' },
+  { titel: 'Wörter einbauen', text: 'Geheimes Wort ins Gespräch schmuggeln' },
 ]
 
 /** Kurzer Zusatz zum Event, z. B. „26 bis 45“. */

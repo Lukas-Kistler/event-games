@@ -1,6 +1,6 @@
 import { DERBHEITEN } from '../inhalte/texte'
 import type { Derbheit } from '../logik/typen'
-import { Striche } from './Striche'
+import { Punkte } from '../stil/Punkte'
 
 export function DerbheitWahl({
   aktuell,
@@ -22,7 +22,7 @@ export function DerbheitWahl({
             <strong>{titel}</strong>
             <small>{text}</small>
           </span>
-          <Striche anzahl={i + 1} />
+          <Punkte anzahl={i + 1} />
         </button>
       ))}
     </div>

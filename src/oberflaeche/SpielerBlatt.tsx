@@ -11,6 +11,7 @@ import type { Spieler } from '../logik/typen'
 import type { Aktion } from '../logik/zustand'
 import { Blatt } from './Blatt'
 import { NamenFeld } from './NamenFeld'
+import { neueId } from './umgebung'
 
 function SpielerZeile({
   spieler,
@@ -62,12 +63,10 @@ function SpielerZeile({
 export function SpielerBlatt({
   spieler,
   tu,
-  neueId,
   onZu,
 }: {
   spieler: readonly Spieler[]
   tu: Dispatch<Aktion>
-  neueId: () => string
   onZu: () => void
 }) {
   return (

@@ -41,7 +41,7 @@ test('ein ganzer Abend von der Auswahl bis zur Endwertung', async ({ page }, inf
   await start.tap()
 
   await expect(page.locator(h1)).toHaveText('Geburtstag')
-  await expect(page.getByText('kommt bald')).toHaveCount(3)
+  await expect(page.getByText('kommt bald')).toHaveCount(2)
   await pruefeBild(page, info, '07-startseite')
 
   await page.getByRole('button', { name: /^Derb/ }).tap()
@@ -116,22 +116,35 @@ test('volle Runde mit langen Namen und vielen Punkten passt aufs Display', async
       event: { typ: 'firma', art: 'arbeitstag' },
       derbheit: 'harmlos',
       spieler,
-      wertungen: spieler.map((s, i) => ({
-        id: `w${i}`,
-        spielerId: s.id,
-        punkte: [37, 37, 24, 13, 9, 5, 4, 2, 1, 0][i],
-        grund: 'Test',
-        zeit: 0,
-      })),
+      // Jede Runde bringt dem Gewinner 5 Punkte, so kommen viele Striche zusammen.
+      runden: [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4].map((gewinner, i) => {
+        const felder = Array.from({ length: 16 }, (_, f) => `e${f}`)
+        return {
+          art: 'bingo',
+          id: `r${i}`,
+          einsatz: '',
+          begonnen: 0,
+          beendet: 1,
+          modus: 'einzeln',
+          eintraege: felder,
+          karten: [{ spielerId: `s${gewinner}`, felder }],
+          markiert: felder.slice(0, 4).map((eintrag) => ({ eintrag, zeit: 0 })),
+          weiter: false,
+          ziel: null,
+        }
+      }),
+      entwurf: null,
+      ansicht: { art: 'start' },
       begonnen: 0,
       beendet: null,
     }
     const entwurf = { schritt: 'event', typ: null, event: null, derbheit: null, namen: [] }
     if (!localStorage.getItem('event-games'))
-      localStorage.setItem('event-games', JSON.stringify({ version: 1, zustand: { entwurf, abend } }))
+      localStorage.setItem('event-games', JSON.stringify({ version: 2, zustand: { entwurf, abend } }))
   })
   await page.goto('')
   await expect(page.locator('.rangliste li')).toHaveCount(10)
+  await expect(page.locator('.rang-punkte').first()).toContainText('35')
   await pruefeBild(page, info, '12-voll-startseite')
   await page.getByRole('button', { name: 'Spieler ändern' }).tap()
   await pruefeBild(page, info, '13-voll-spieler')

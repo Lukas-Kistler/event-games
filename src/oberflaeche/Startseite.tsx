@@ -2,25 +2,33 @@ import { useEffect, useState } from 'react'
 import type { Dispatch } from 'react'
 import { DERBHEITEN, EVENTS, SPIELE, eventZusatz } from '../inhalte/texte'
 import { rangliste } from '../logik/rangliste'
-import type { Abend } from '../logik/typen'
+import { laufende, punkteDesAbends } from '../logik/runden'
+import type { Abend, SpielArt } from '../logik/typen'
 import type { Aktion } from '../logik/zustand'
 import { Blatt } from './Blatt'
-import { Deckel } from './Deckel'
+import { EventBild } from '../stil/EventBild'
 import { DerbheitWahl } from './DerbheitWahl'
 import { Rangliste } from './Rangliste'
 import { SpielerBlatt } from './SpielerBlatt'
+import { standText } from './rundenText'
+import { useJetzt } from './umgebung'
 
 export function Startseite({
   abend,
   tu,
-  neueId,
+  vor,
+  onSpiel,
 }: {
   abend: Abend
   tu: Dispatch<Aktion>
-  neueId: () => string
+  /** Wie `tu`, merkt sich den Schritt aber für die Zurück-Geste. */
+  vor: Dispatch<Aktion>
+  onSpiel: (spiel: SpielArt) => void
 }) {
   const [blatt, setBlatt] = useState<'derbheit' | 'spieler' | 'ende' | null>(null)
   const zu = () => setBlatt(null)
+  const jetzt = useJetzt()
+  const offen = laufende(abend)
   const zusatz = eventZusatz(abend.event)
   const derbheit = DERBHEITEN.find((d) => d.wert === abend.derbheit)!.titel
 
@@ -31,7 +39,7 @@ export function Startseite({
   return (
     <main className="schirm abend">
       <header className="abendkopf">
-        <Deckel typ={abend.event.typ} beschriftet={false} />
+        <EventBild typ={abend.event.typ} beschriftet={false} />
         <div>
           <h1>{EVENTS[abend.event.typ]}</h1>
           {zusatz && <p className="leise">{zusatz}</p>}
@@ -41,6 +49,26 @@ export function Startseite({
         </div>
       </header>
 
+      {offen.length > 0 && (
+        <section>
+          <h2>Läuft gerade</h2>
+          <div className="zeilen">
+            {offen.map((r) => (
+              <button
+                key={r.id}
+                className="zeile"
+                onClick={() => vor({ art: 'gehe', ansicht: { art: 'runde', id: r.id } })}
+              >
+                <span>
+                  <strong>{SPIELE.find((s) => s.art === r.art)!.titel}</strong>
+                  <small>{standText(r, abend.spieler, jetzt)}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section>
         <div className="abschnittkopf">
           <h2>Rangliste</h2>
@@ -48,22 +76,22 @@ export function Startseite({
             Spieler ändern
           </button>
         </div>
-        <Rangliste raenge={rangliste(abend)} />
+        <Rangliste raenge={rangliste(abend.spieler, punkteDesAbends(abend))} />
       </section>
 
       <section>
-        <h2>Spiele</h2>
-        <ul className="spiele">
-          {SPIELE.map(({ id, titel, text }) => (
-            <li key={id}>
+        <h2>{offen.length > 0 ? 'Noch ein Spiel' : 'Neues Spiel'}</h2>
+        <div className="zeilen">
+          {SPIELE.map(({ art, titel, text }) => (
+            <button key={titel} className="zeile" disabled={!art} onClick={() => onSpiel(art!)}>
               <span>
                 <strong>{titel}</strong>
                 <small>{text}</small>
               </span>
-              <em>kommt bald</em>
-            </li>
+              {!art && <em>kommt bald</em>}
+            </button>
           ))}
-        </ul>
+        </div>
       </section>
 
       <div className="fuss">
@@ -84,11 +112,14 @@ export function Startseite({
         </Blatt>
       )}
       {blatt === 'spieler' && (
-        <SpielerBlatt spieler={abend.spieler} tu={tu} neueId={neueId} onZu={zu} />
+        <SpielerBlatt spieler={abend.spieler} tu={tu} onZu={zu} />
       )}
       {blatt === 'ende' && (
         <Blatt titel="Abend beenden?" onZu={zu}>
-          <p>Danach seht ihr die Endwertung. Weiterspielen geht dann immer noch.</p>
+          <p>
+            {offen.length > 0 && 'Was noch läuft, bringt keine Punkte mehr. '}
+            Danach seht ihr die Endwertung. Weiterspielen geht dann immer noch.
+          </p>
           <button
             className="knopf haupt"
             onClick={() => tu({ art: 'abendBeenden', jetzt: Date.now() })}

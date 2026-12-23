@@ -1,5 +1,5 @@
 import type { Rang } from '../logik/rangliste'
-import { Striche } from './Striche'
+import { Punkte } from '../stil/Punkte'
 
 export function Rangliste({ raenge }: { raenge: readonly Rang[] }) {
   return (
@@ -11,7 +11,7 @@ export function Rangliste({ raenge }: { raenge: readonly Rang[] }) {
             {spieler.name}
             {spieler.pausiert && <small>macht Pause</small>}
           </span>
-          <Striche anzahl={punkte} />
+          <Punkte anzahl={punkte} />
           <span className="rang-punkte">
             {punkte}
             <span className="nur-vorlesen"> Punkte</span>

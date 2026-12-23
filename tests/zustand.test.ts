@@ -81,7 +81,9 @@ describe('Laufender Abend', () => {
         { id: 's1', name: 'Kim', pausiert: false },
         { id: 's2', name: 'Toni', pausiert: false },
       ],
-      wertungen: [],
+      runden: [],
+      entwurf: null,
+      ansicht: { art: 'start' },
       begonnen: JETZT,
       beendet: null,
     })

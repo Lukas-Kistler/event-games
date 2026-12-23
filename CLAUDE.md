@@ -26,14 +26,15 @@ GitHub Actions prüft Typen und Spiellogik bei jedem Push und veröffentlicht da
 
 - `src/logik/`: reine Funktionen ohne React und Browser. Zeit, IDs und Zufall kommen als Parameter hinein, damit alles testbar bleibt und mehrere Handys später möglich sind.
 - `src/inhalte/`: alle Texte und Listen
-- `src/oberflaeche/`: React-Bildschirme und `stil.css`
+- `src/oberflaeche/`: React-Bildschirme, je Spiel ein Unterordner
+- `src/stil/`: alles, was das Aussehen ausmacht: Farben und Schriften in `thema.css`, Regeln in `stil.css`, dazu die Bilder für Events und Punkte. Das Team legt den endgültigen Stil erst nach Version 1 fest. Deshalb Farben, Schriften und stilspezifische Bilder nur hier ändern und in den Bildschirmen keine festen Farben verwenden.
 - `tests/`: Spiellogik, `e2e/`: Browser
 
-Jede Änderung läuft über eine Aktion in `src/logik/zustand.ts`. Punkte werden einzeln als `Wertung` verbucht, nie als Summe gespeichert, damit Rückgängigmachen einfach bleibt.
+Jede Änderung läuft über eine Aktion in `src/logik/zustand.ts`, die Regeln eines Spiels stehen in seiner eigenen Datei. Gewinner und Punkte werden immer aus den Runden berechnet (`src/logik/runden.ts`) und nie gespeichert. So stimmt nach dem Rückgängigmachen alles von selbst.
 
 **Speicherformat:** Ändert sich der Aufbau von `AppZustand`, in `src/logik/speicher.ts` die `VERSION` erhöhen, einen Umbau für alte Stände ergänzen, die Prüfung anpassen und einen Test dazu schreiben. Sonst verlieren Leute ihren laufenden Abend.
 
-## Gestaltung
+## Gestaltung (vorläufig)
 
 Kneipentisch bei Nacht: Flaschengrün, Pappe, Biergelb. Jedes Event ist ein Bierdeckel, Punkte sind eine Strichliste. Überschriften in Caprasimo, Text in Familjen Grotesk, beide liegen in der App. Tippflächen mindestens 48 Pixel, `e2e/hilfe.ts` prüft das.
 

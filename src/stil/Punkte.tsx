@@ -1,10 +1,10 @@
-/** Strichliste wie auf dem Bierdeckel: vier Striche, der fünfte quer. */
-export function Striche({ anzahl }: { anzahl: number }) {
+/** Punkte als Bild, im jetzigen Stil eine Strichliste: vier Striche, der fünfte quer. */
+export function Punkte({ anzahl }: { anzahl: number }) {
   const buendel = Array.from({ length: Math.ceil(anzahl / 5) }, (_, i) =>
     Math.min(5, anzahl - i * 5),
   )
   return (
-    <span className="striche" aria-hidden="true">
+    <span className="punkte" aria-hidden="true">
       {buendel.map((n, i) => (
         <svg key={i} viewBox="0 0 34 24" width={n === 5 ? 34 : 6 + n * 6} height="24"
           preserveAspectRatio="xMinYMid slice">

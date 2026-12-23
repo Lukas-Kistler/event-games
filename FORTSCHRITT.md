@@ -4,13 +4,13 @@ Stand: 23.12.2026
 
 | Paket | Inhalt | Stand |
 |---|---|---|
-| 1 | Grundgerüst | gebaut, wartet auf den Handytest des Teams |
-| 2 | Moment-Bingo | offen |
+| 1 | Grundgerüst | fertig, Handytest bestanden |
+| 2 | Moment-Bingo | fertig |
 | 3 | Live-Prognosen | offen |
 | 4 | Wörter einbauen | offen |
 | 5 | Inhalte und Feinschliff | offen |
 
-**Nächster Schritt:** Das Team testet Paket 1 auf iPhone und Android. Erst nach dem Go geht es mit Paket 2 weiter.
+**Nächster Schritt:** Paket 3. Das Go für die Pakete 2 bis 5 ist erteilt. Der endgültige Stil wird nach Version 1 festgelegt.
 
 ## Entschieden mit dem Go zu Paket 1
 

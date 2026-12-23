@@ -1,20 +1,17 @@
 import { useEffect } from 'react'
 import type { Dispatch } from 'react'
 import { rangliste, sieger } from '../logik/rangliste'
+import { punkteDesAbends } from '../logik/runden'
 import type { Abend } from '../logik/typen'
 import type { Aktion } from '../logik/zustand'
-import { Deckel } from './Deckel'
+import { EventBild } from '../stil/EventBild'
 import { Rangliste } from './Rangliste'
-
-const liste = new Intl.ListFormat('de', { type: 'conjunction' })
+import { gewinnt } from './rundenText'
 
 export function Abschluss({ abend, tu }: { abend: Abend; tu: Dispatch<Aktion> }) {
-  const raenge = rangliste(abend)
-  const vorn = sieger(raenge).map((s) => s.name)
-  const titel =
-    vorn.length === 0
-      ? 'Feierabend!'
-      : `${liste.format(vorn)} ${vorn.length === 1 ? 'gewinnt' : 'gewinnen'}!`
+  const raenge = rangliste(abend.spieler, punkteDesAbends(abend))
+  const vorn = sieger(raenge).map((s) => s.id)
+  const titel = vorn.length === 0 ? 'Feierabend!' : `${gewinnt(vorn, abend.spieler)}!`
 
   useEffect(() => {
     scrollTo(0, 0)
@@ -22,7 +19,7 @@ export function Abschluss({ abend, tu }: { abend: Abend; tu: Dispatch<Aktion> })
 
   return (
     <main className="schirm abschluss">
-      <Deckel typ={abend.event.typ} />
+      <EventBild typ={abend.event.typ} />
       <h1>{titel}</h1>
       <Rangliste raenge={raenge} />
       <div className="fuss">

@@ -9,6 +9,7 @@ import {
   verpacke,
 } from '../src/logik/speicher'
 import { startZustand } from '../src/logik/zustand'
+import type { Aktion } from '../src/logik/zustand'
 import { JETZT, laufenderAbend, spiele } from './hilfe'
 
 function ablage(inhalt: Record<string, string> = {}) {
@@ -23,14 +24,23 @@ function ablage(inhalt: Record<string, string> = {}) {
 describe('Speicher', () => {
   it('lädt einen laufenden Abend genau so, wie er war', () => {
     const a = ablage()
-    const abend = laufenderAbend()
-    abend.abend!.wertungen.push({
-      id: 'w1',
-      spielerId: 's1',
-      punkte: 5,
-      grund: 'Bingo',
-      zeit: JETZT,
-    })
+    const vorrat = Array.from({ length: 24 }, (_, i) => ({
+      text: `Eintrag ${i}`,
+      derbheit: 'harmlos' as const,
+    }))
+    const bingo: Aktion = { art: 'spielVorbereiten', spiel: 'bingo', vorrat, saat: 1, jetzt: JETZT }
+    const abend = spiele(
+      [
+        bingo,
+        { art: 'rundeStarten', id: 'r1', saat: 2, jetzt: JETZT },
+        { art: 'bingoGetippt', id: 'r1', eintrag: 'Eintrag 3', jetzt: JETZT },
+        bingo,
+        { art: 'entwurfGeaendert', neu: { modus: 'gemeinsam' } },
+        { art: 'rundeStarten', id: 'r2', saat: 3, jetzt: JETZT },
+        bingo,
+      ],
+      laufenderAbend(),
+    )
     expect(sichere(a, abend)).toBe(true)
     expect(lade(a)).toEqual(abend)
   })
@@ -47,6 +57,14 @@ describe('Speicher', () => {
     expect(lade(a)).toEqual(z)
   })
 
+  it('übernimmt einen Abend aus Version 1', () => {
+    const { runden: _r, entwurf: _e, ansicht: _a, ...alt } = laufenderAbend().abend!
+    const zustand = { entwurf: startZustand().entwurf, abend: { ...alt, wertungen: [] } }
+    const a = ablage({ [SCHLUESSEL]: JSON.stringify({ version: 1, zustand }) })
+    expect(lade(a)).toEqual(laufenderAbend())
+    expect(a.daten.has(SCHLUESSEL_UNLESBAR)).toBe(false)
+  })
+
   it('beginnt ohne gespeicherten Stand von vorn', () => {
     expect(lade(ablage())).toEqual(startZustand())
   })
@@ -59,6 +77,16 @@ describe('Speicher', () => {
       JSON.stringify({
         version: 1,
         zustand: { ...startZustand(), entwurf: { ...startZustand().entwurf, schritt: 'spieler' } },
+      }),
+    ],
+    [
+      'kaputte Runde',
+      JSON.stringify({
+        version: VERSION,
+        zustand: {
+          ...startZustand(),
+          abend: { ...laufenderAbend().abend, runden: [{ art: 'bingo', id: 'x' }] },
+        },
       }),
     ],
     ['neuere Version', JSON.stringify({ version: VERSION + 1, zustand: startZustand() })],

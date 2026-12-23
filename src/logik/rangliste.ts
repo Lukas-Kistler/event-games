@@ -1,4 +1,4 @@
-import type { Abend, Spieler } from './typen'
+import type { Punkte, Spieler } from './typen'
 
 export interface Rang {
   platz: number
@@ -7,13 +7,12 @@ export interface Rang {
 }
 
 /** Höchste Punktzahl zuerst. Bei Gleichstand teilen sich alle den Platz (1, 1, 3). */
-export function rangliste(abend: Pick<Abend, 'spieler' | 'wertungen'>): Rang[] {
+export function rangliste(spieler: readonly Spieler[], punkte: readonly Punkte[]): Rang[] {
   const summe = new Map<string, number>()
-  for (const w of abend.wertungen) {
-    summe.set(w.spielerId, (summe.get(w.spielerId) ?? 0) + w.punkte)
-  }
-  const sortiert = abend.spieler
-    .map((spieler) => ({ spieler, punkte: summe.get(spieler.id) ?? 0 }))
+  for (const p of punkte) summe.set(p.spielerId, (summe.get(p.spielerId) ?? 0) + p.punkte)
+
+  const sortiert = spieler
+    .map((s) => ({ spieler: s, punkte: summe.get(s.id) ?? 0 }))
     .sort((a, b) => b.punkte - a.punkte)
 
   return sortiert.map((eintrag) => ({

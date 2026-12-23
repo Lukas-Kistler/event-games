@@ -4,7 +4,8 @@ import { reduziere, startZustand } from '../logik/zustand'
 import type { Aktion } from '../logik/zustand'
 import { Abschluss } from './Abschluss'
 import { Einrichten } from './Einrichten'
-import { Startseite } from './Startseite'
+import { AbendAnsicht } from './AbendAnsicht'
+import { neueId } from './umgebung'
 import { useVerlauf } from './verlauf'
 
 function ablage(): Storage | null {
@@ -14,8 +15,6 @@ function ablage(): Storage | null {
     return null
   }
 }
-
-const neueId = () => crypto.randomUUID()
 
 export function App() {
   const [zustand, tu] = useReducer(reduziere, null, () => {
@@ -64,7 +63,7 @@ export function App() {
           }}
         />
       ) : abend.beendet === null ? (
-        <Startseite abend={abend} tu={tu} neueId={neueId} />
+        <AbendAnsicht abend={abend} tu={tu} vor={vor} zurueck={zurueck} vergiss={vergiss} />
       ) : (
         <Abschluss abend={abend} tu={tu} />
       )}

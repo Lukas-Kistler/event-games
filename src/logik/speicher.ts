@@ -1,5 +1,17 @@
-import { startZustand } from './zustand'
-import type { AppZustand } from './typen'
+import { FELDER } from './bingo'
+import {
+  eines,
+  istObjekt,
+  liste,
+  objekt,
+  oderNull,
+  text,
+  wahrheit,
+  wert,
+  zahl,
+} from './pruefer'
+import { brauchtZusatz, startZustand } from './zustand'
+import type { AppZustand, Entwurf } from './typen'
 
 export const SCHLUESSEL = 'event-games'
 /** Ein Stand, den die App nicht lesen kann, wird hier aufgehoben statt gelöscht. */
@@ -9,86 +21,105 @@ export const SCHLUESSEL_UNLESBAR = 'event-games-unlesbar'
  * Bei jeder Änderung am Aufbau von AppZustand um 1 erhöhen und unten in
  * `umbauten` eintragen, wie aus dem alten Stand der neue wird.
  */
-export const VERSION = 1
+export const VERSION = 2
 
 type Stand = Record<string, unknown>
 
 /** `umbauten[1]` macht aus Version 1 die Version 2 und so weiter. */
-const umbauten: Record<number, (alt: Stand) => Stand> = {}
+const umbauten: Record<number, (alt: Stand) => Stand> = {
+  // Version 1 kannte noch keine Spiele, nur leere Wertungen.
+  1: (alt) => {
+    if (!istObjekt(alt.abend)) return alt
+    const { wertungen: _, ...abend } = alt.abend
+    return {
+      ...alt,
+      abend: { ...abend, runden: [], entwurf: null, ansicht: { art: 'start' } },
+    }
+  },
+}
 
 export type Ablage = Pick<Storage, 'getItem' | 'setItem'>
 
-function istObjekt(wert: unknown): wert is Stand {
-  return typeof wert === 'object' && wert !== null && !Array.isArray(wert)
-}
+const event = eines(
+  objekt({ typ: wert('geburtstag'), alter: wert('18-25', '26-45', '46+') }),
+  objekt({ typ: wert('firma'), art: wert('feier', 'arbeitstag') }),
+  objekt({ typ: wert('barhopping', 'silvester') }),
+)
+const derbheit = wert('harmlos', 'frech', 'derb')
 
-function einesVon(wert: unknown, erlaubt: readonly unknown[]): boolean {
-  return erlaubt.includes(wert)
-}
-
-function istEvent(e: unknown): boolean {
-  if (!istObjekt(e)) return false
-  if (e.typ === 'geburtstag') return einesVon(e.alter, ['18-25', '26-45', '46+'])
-  if (e.typ === 'firma') return einesVon(e.art, ['feier', 'arbeitstag'])
-  return einesVon(e.typ, ['barhopping', 'silvester'])
-}
-
-const DERBHEITEN = ['harmlos', 'frech', 'derb']
+const formEntwurf = objekt({
+  schritt: wert('event', 'zusatz', 'derbheit', 'spieler'),
+  typ: wert(null, 'geburtstag', 'barhopping', 'firma', 'silvester'),
+  event: oderNull(event),
+  derbheit: oderNull(derbheit),
+  namen: liste(text),
+})
 
 function istEntwurf(e: unknown): boolean {
-  if (!istObjekt(e)) return false
-  const schrittPasst =
-    e.schritt === 'event' ||
-    (e.schritt === 'zusatz' && einesVon(e.typ, ['geburtstag', 'firma'])) ||
-    (e.schritt === 'derbheit' && e.event !== null) ||
-    (e.schritt === 'spieler' && e.event !== null && e.derbheit !== null)
-  return (
-    schrittPasst &&
-    einesVon(e.typ, [null, 'geburtstag', 'barhopping', 'firma', 'silvester']) &&
-    (e.event === null || istEvent(e.event)) &&
-    (e.derbheit === null || einesVon(e.derbheit, DERBHEITEN)) &&
-    Array.isArray(e.namen) &&
-    e.namen.every((n) => typeof n === 'string')
-  )
+  if (!formEntwurf(e)) return false
+  const { schritt, typ, event, derbheit } = e as Entwurf
+  switch (schritt) {
+    case 'event':
+      return true
+    case 'zusatz':
+      return brauchtZusatz(typ)
+    case 'derbheit':
+      return event !== null
+    case 'spieler':
+      return event !== null && derbheit !== null
+  }
 }
 
-function istAbend(a: unknown): boolean {
-  if (!istObjekt(a)) return false
-  return (
-    istEvent(a.event) &&
-    einesVon(a.derbheit, DERBHEITEN) &&
-    typeof a.begonnen === 'number' &&
-    (a.beendet === null || typeof a.beendet === 'number') &&
-    Array.isArray(a.spieler) &&
-    a.spieler.every(
-      (s) =>
-        istObjekt(s) &&
-        typeof s.id === 'string' &&
-        typeof s.name === 'string' &&
-        typeof s.pausiert === 'boolean',
-    ) &&
-    Array.isArray(a.wertungen) &&
-    a.wertungen.every(
-      (w) =>
-        istObjekt(w) &&
-        typeof w.id === 'string' &&
-        typeof w.spielerId === 'string' &&
-        typeof w.grund === 'string' &&
-        Number.isFinite(w.punkte) &&
-        typeof w.zeit === 'number',
-    )
-  )
-}
+const runde = { id: text, einsatz: text, begonnen: zahl, beendet: oderNull(zahl) }
+
+const bingoRunde = objekt({
+  ...runde,
+  art: wert('bingo'),
+  modus: wert('einzeln', 'gemeinsam'),
+  eintraege: liste(text),
+  karten: liste(
+    objekt({
+      spielerId: oderNull(text),
+      felder: (w) => liste(text)(w) && (w as string[]).length === FELDER,
+    }),
+  ),
+  markiert: liste(objekt({ eintrag: text, zeit: zahl })),
+  weiter: wahrheit,
+  ziel: oderNull(objekt({ linien: zahl, ende: zahl, teilnehmer: liste(text) })),
+})
+
+const bingoEntwurf = objekt({
+  art: wert('bingo'),
+  modus: wert('einzeln', 'gemeinsam'),
+  eintraege: liste(text),
+  linien: zahl,
+  ende: text,
+  einsatz: text,
+})
+
+const abend = objekt({
+  event,
+  derbheit,
+  spieler: liste(objekt({ id: text, name: text, pausiert: wahrheit })),
+  runden: liste(eines(bingoRunde)),
+  entwurf: oderNull(eines(bingoEntwurf)),
+  ansicht: eines(
+    objekt({ art: wert('start', 'entwurf') }),
+    objekt({ art: wert('runde'), id: text }),
+  ),
+  begonnen: zahl,
+  beendet: oderNull(zahl),
+})
 
 export function verpacke(zustand: AppZustand): string {
   return JSON.stringify({ version: VERSION, zustand })
 }
 
 /** Liest einen gespeicherten Text. `null` heißt: unlesbar oder aus einer neueren App. */
-export function entpacke(text: string): AppZustand | null {
+export function entpacke(inhalt: string): AppZustand | null {
   let paket: unknown
   try {
-    paket = JSON.parse(text)
+    paket = JSON.parse(inhalt)
   } catch {
     return null
   }
@@ -102,17 +133,17 @@ export function entpacke(text: string): AppZustand | null {
     stand = umbau(stand)
   }
   if (!istEntwurf(stand.entwurf)) return null
-  if (stand.abend !== null && !istAbend(stand.abend)) return null
+  if (!oderNull(abend)(stand.abend)) return null
   return stand as unknown as AppZustand
 }
 
 export function lade(ablage: Ablage): AppZustand {
   try {
-    const text = ablage.getItem(SCHLUESSEL)
-    if (text === null) return startZustand()
-    const zustand = entpacke(text)
+    const inhalt = ablage.getItem(SCHLUESSEL)
+    if (inhalt === null) return startZustand()
+    const zustand = entpacke(inhalt)
     if (zustand) return zustand
-    ablage.setItem(SCHLUESSEL_UNLESBAR, text)
+    ablage.setItem(SCHLUESSEL_UNLESBAR, inhalt)
   } catch {
     // Speicher gesperrt, z. B. durch Browser-Einstellungen: Die App läuft trotzdem.
   }

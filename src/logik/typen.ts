@@ -16,26 +16,73 @@ export interface Spieler {
   pausiert: boolean
 }
 
-/** Punkte werden einzeln verbucht, damit sich eine Wertung später zurücknehmen lässt. */
-export interface Wertung {
+/** Was alle Spielrunden gemeinsam haben. */
+interface RundeBasis {
   id: string
-  spielerId: string
-  punkte: number
-  grund: string
-  /** Zeitpunkt in Millisekunden */
-  zeit: number
+  einsatz: string
+  begonnen: number
+  beendet: number | null
 }
+
+export type BingoModus = 'einzeln' | 'gemeinsam'
+
+export interface BingoKarte {
+  /** `null` ist die gemeinsame Karte. */
+  spielerId: string | null
+  /** 16 Einträge, Zeile für Zeile */
+  felder: string[]
+}
+
+export interface BingoRunde extends RundeBasis {
+  art: 'bingo'
+  modus: BingoModus
+  eintraege: string[]
+  karten: BingoKarte[]
+  /** In der Reihenfolge, in der es passiert ist. Daraus ergibt sich, wer zuerst fertig war. */
+  markiert: { eintrag: string; zeit: number }[]
+  /** Nach dem ersten Bingo wird noch weitergespielt. */
+  weiter: boolean
+  /** Nur im gemeinsamen Modus */
+  ziel: { linien: number; ende: number; teilnehmer: string[] } | null
+}
+
+export interface BingoEntwurf {
+  art: 'bingo'
+  modus: BingoModus
+  eintraege: string[]
+  linien: number
+  /** Uhrzeit wie „23:00“ */
+  ende: string
+  einsatz: string
+}
+
+export type Runde = BingoRunde
+export type SpielEntwurf = BingoEntwurf
+export type SpielArt = Runde['art']
+
+/** Welcher Bildschirm des Abends offen ist. Wird mitgespeichert. */
+export type Ansicht = { art: 'start' } | { art: 'entwurf' } | { art: 'runde'; id: string }
 
 export interface Abend {
   event: EventWahl
   derbheit: Derbheit
   spieler: Spieler[]
-  wertungen: Wertung[]
+  /** Laufende und beendete Runden. Die Punkte werden daraus berechnet, nie gespeichert. */
+  runden: Runde[]
+  /** Ein Spiel, das gerade vorbereitet wird */
+  entwurf: SpielEntwurf | null
+  ansicht: Ansicht
   begonnen: number
   beendet: number | null
 }
 
 export type Schritt = 'event' | 'zusatz' | 'derbheit' | 'spieler'
+
+/** Punkte, die eine Runde einem Spieler bringt. */
+export interface Punkte {
+  spielerId: string
+  punkte: number
+}
 
 /** Was beim Einrichten schon ausgewählt wurde, bevor der Abend startet. */
 export interface Entwurf {

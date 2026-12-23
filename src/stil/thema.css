@@ -1,0 +1,52 @@
+/*
+ * Das Thema: Schriften, Farben und Formen der ganzen App.
+ * Für einen neuen Stil reicht es, diesen Ordner (src/stil) anzupassen:
+ * thema.css, EventBild.tsx, Punkte.tsx und bei Bedarf einzelne Regeln in stil.css.
+ *
+ * Jetziger Stil „Kneipentisch bei Nacht“: Flaschengrün, Pappe, Biergelb.
+ */
+@import '@fontsource/caprasimo/latin-400.css';
+@import '@fontsource-variable/familjen-grotesk/wght.css';
+
+:root {
+  --titelschrift: 'Caprasimo', Georgia, serif;
+  --textschrift: 'Familjen Grotesk Variable', system-ui, sans-serif;
+
+  --grund: #0d2a22;
+  --flaeche: #1a3f34;
+  --rand: #35604f;
+  --fenster: #143329;
+  --schleier: rgb(4 16 12 / 70%);
+
+  --schrift: #f2e6cb;
+  --schrift-leise: #b3c4b1;
+
+  /* Hauptknopf, Markierungen, Punkte */
+  --akzent: #f3b431;
+  --auf-akzent: #2a1a08;
+  /* Fehler und Warnungen */
+  --signal: #ff8a93;
+
+  --rundung: 0.75rem;
+}
+
+.eventbild-geburtstag {
+  --bild-grund: #a82a47;
+  --bild-akzent: #ffc95c;
+}
+
+.eventbild-barhopping {
+  --bild-grund: #e0a02a;
+  --bild-akzent: #fff6e0;
+  color: var(--auf-akzent);
+}
+
+.eventbild-firma {
+  --bild-grund: #2b6480;
+  --bild-akzent: #ffc95c;
+}
+
+.eventbild-silvester {
+  --bild-grund: #35337a;
+  --bild-akzent: #d9435e;
+}

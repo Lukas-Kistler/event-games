@@ -19,6 +19,9 @@ export function Blatt({
   useEffect(() => {
     const dialog = ref.current!
     if (!dialog.open) dialog.showModal()
+    // Sonst springt eine lange Liste zum ersten Knopf und die Überschrift verschwindet.
+    dialog.querySelector('h2')!.focus()
+    dialog.scrollTop = 0
   }, [])
 
   return (
@@ -32,9 +35,7 @@ export function Blatt({
       }}
     >
       <div className="blatt-inhalt">
-        <h2 tabIndex={-1} autoFocus>
-          {titel}
-        </h2>
+        <h2 tabIndex={-1}>{titel}</h2>
         {children}
       </div>
     </dialog>

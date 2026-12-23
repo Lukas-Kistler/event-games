@@ -1,0 +1,775 @@
+:root {
+  color-scheme: dark;
+  background: var(--grund);
+  color: var(--schrift);
+  font-family: var(--textschrift);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+h1,
+h2 {
+  font-family: var(--titelschrift);
+  font-weight: 400;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: 2.25rem;
+  line-height: 1.08;
+}
+
+h2 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--akzent);
+  outline-offset: 3px;
+}
+
+small {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--schrift-leise);
+}
+
+.leise {
+  color: var(--schrift-leise);
+}
+
+.nur-vorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Aufbau */
+
+.schirm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 30rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: calc(1rem + env(safe-area-inset-top)) calc(1.25rem + env(safe-area-inset-right))
+    calc(1.25rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left));
+}
+
+.kopf {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 7.5rem;
+}
+
+.zurueck {
+  margin-bottom: auto;
+}
+
+.fuss {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+  text-align: center;
+}
+
+.warnung {
+  padding: calc(0.75rem + env(safe-area-inset-top)) 1.25rem 0.75rem;
+  background: var(--signal);
+  color: var(--auf-akzent);
+}
+
+/* Knöpfe */
+
+.knopf {
+  min-height: 3.25rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--rundung);
+  font-weight: 650;
+}
+
+.knopf.haupt {
+  width: 100%;
+  min-height: 3.75rem;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-family: var(--titelschrift);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.knopf.zweit {
+  background: var(--flaeche);
+}
+
+.knopf.text {
+  min-height: 3rem;
+  padding-inline: 0;
+  color: var(--akzent);
+}
+
+.knopf.text .leise {
+  font-weight: 400;
+}
+
+.knopf:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.knopf:disabled {
+  background: var(--flaeche);
+  color: var(--schrift-leise);
+  cursor: default;
+}
+
+.knopf.text:disabled {
+  background: none;
+}
+
+/* Bild zum Event */
+
+.eventbild {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--schrift);
+}
+
+.eventbild-schrift {
+  font-family: var(--titelschrift);
+  font-size: 17px;
+}
+
+.eventwahl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 0.75rem;
+}
+
+.eventwahl button {
+  border-radius: 50%;
+  transition: transform 120ms ease-out;
+}
+
+/* Hingeworfen statt ausgerichtet */
+.eventwahl button:nth-child(1) {
+  transform: rotate(-7deg);
+}
+.eventwahl button:nth-child(2) {
+  transform: translateY(0.75rem) rotate(5deg);
+}
+.eventwahl button:nth-child(3) {
+  transform: rotate(4deg);
+}
+.eventwahl button:nth-child(4) {
+  transform: translateY(0.75rem) rotate(-6deg);
+}
+
+.eventwahl button:active {
+  transform: rotate(0) scale(0.95);
+}
+
+.eventwahl button[aria-pressed='true'] {
+  box-shadow: 0 0 0 4px var(--grund), 0 0 0 7px var(--akzent);
+}
+
+/* Auswahlzeilen */
+
+.zeilen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--rundung);
+  background: var(--flaeche);
+  text-align: left;
+}
+
+.zeile strong {
+  display: block;
+  font-family: var(--titelschrift);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.zeile:active {
+  background: var(--rand);
+}
+
+.zeile[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--akzent);
+}
+
+/* Punkte */
+
+.punkte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+.punkte svg {
+  flex: none;
+  fill: none;
+  stroke: var(--akzent);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+}
+
+.punkte .quer {
+  stroke: var(--signal);
+}
+
+/* Namen */
+
+.namenfeld label {
+  display: block;
+  margin-bottom: 0.375rem;
+}
+
+.namenfeld-zeile {
+  display: flex;
+  gap: 0.625rem;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--rand);
+  border-radius: var(--rundung);
+  background: transparent;
+}
+
+input:focus {
+  border-color: var(--akzent);
+  outline: none;
+}
+
+.meldung {
+  min-height: 1.5rem;
+  padding-top: 0.25rem;
+  color: var(--signal);
+}
+
+.namen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.namen button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.25rem 1rem;
+  border-radius: 1.5rem;
+  background: var(--schrift);
+  color: var(--auf-akzent);
+  font-weight: 650;
+}
+
+.namen svg {
+  width: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Startseite des Abends */
+
+.abend {
+  gap: 2rem;
+}
+
+.abendkopf {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+}
+
+.abendkopf > div {
+  min-width: 0;
+}
+
+.abendkopf .eventbild {
+  flex: none;
+  width: 6.5rem;
+  transform: rotate(-7deg);
+}
+
+.abendkopf h1 {
+  font-size: 1.625rem;
+}
+
+.abschnittkopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rangliste li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 2.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--rand);
+}
+
+.rang-name {
+  overflow-wrap: anywhere;
+  font-size: 1.1875rem;
+  font-weight: 650;
+}
+
+.rang-name small {
+  font-weight: 400;
+}
+
+.rangliste .punkte {
+  max-width: 8rem;
+  justify-content: flex-end;
+}
+
+.rang-punkte {
+  font-family: var(--titelschrift);
+  font-size: 1.375rem;
+  text-align: right;
+}
+
+.pausiert .rang-name,
+.pausiert .rang-punkte,
+.pausiert input {
+  color: var(--schrift-leise);
+}
+
+.abend .zeilen {
+  margin-top: 0.75rem;
+}
+
+.zeile em {
+  flex: none;
+  font-style: normal;
+  color: var(--schrift-leise);
+}
+
+.zeile:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--rand);
+  color: inherit;
+  cursor: default;
+}
+
+/* Abschluss */
+
+.abschluss .eventbild {
+  width: 11rem;
+  margin: 1rem auto 0;
+  transform: rotate(-7deg);
+}
+
+.abschluss h1 {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* Fenster von unten */
+
+.blatt {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--fenster);
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+.blatt::backdrop {
+  background: var(--schleier);
+}
+
+.blatt-inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+.blatt form[method='dialog'] {
+  display: flex;
+  justify-content: center;
+}
+
+.spielerliste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.spielerliste li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.spielerliste .knopf {
+  flex: none;
+  min-width: 6.5rem;
+}
+
+/* Hinweis zum Installieren */
+
+.hinweis {
+  margin-top: auto;
+  padding: 1rem 1.25rem 0.5rem;
+  border: 2px dashed var(--rand);
+  border-radius: var(--rundung);
+}
+
+.hinweis-knoepfe {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 0.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blatt[open] {
+    animation: hoch 180ms ease-out;
+  }
+
+  @keyframes hoch {
+    from {
+      transform: translateY(3rem);
+    }
+  }
+}
+
+/* Bausteine der Spiele */
+
+.schirm-eng {
+  gap: 0.75rem;
+  padding-inline: calc(0.5rem + env(safe-area-inset-left))
+    calc(0.5rem + env(safe-area-inset-right));
+}
+
+.schirm-eng .kopf {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+  padding-inline: 0.75rem;
+}
+
+.schirm-eng .kopf h1 {
+  order: -1;
+  font-size: 1.375rem;
+}
+
+.schirm-eng .zurueck {
+  margin: 0;
+}
+
+.schirm-eng .fuss {
+  padding-inline: 0.75rem;
+}
+
+.feldname,
+.zeitfeld label {
+  display: block;
+  margin-bottom: 0.375rem;
+}
+
+.auswahl {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.auswahl button {
+  flex: 1;
+  min-width: 3rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--rundung);
+  background: var(--flaeche);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.auswahl button[aria-pressed='true'] {
+  background: var(--akzent);
+  color: var(--auf-akzent);
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--rand);
+  border-radius: var(--rundung);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
+
+textarea:focus {
+  border-color: var(--akzent);
+  outline: none;
+}
+
+.zeitfeld input {
+  width: 9rem;
+}
+
+.symbol {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.knopf.bild {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  min-height: 3.25rem;
+  padding: 0;
+  color: var(--schrift-leise);
+}
+
+.knopfzeile {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 1rem;
+}
+
+.eintraege li {
+  display: flex;
+  align-items: center;
+}
+
+.eintraege input {
+  padding-inline: 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  text-overflow: ellipsis;
+}
+
+.klebt {
+  position: sticky;
+  bottom: 0;
+  margin-inline: -1.25rem;
+  padding: 0.75rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+  margin-bottom: calc(-1.25rem - env(safe-area-inset-bottom));
+  background: var(--grund);
+}
+
+.gross {
+  font-family: var(--titelschrift);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.einsatz {
+  padding: 1.25rem;
+  border-radius: var(--rundung);
+  background: var(--akzent);
+  color: var(--auf-akzent);
+}
+
+.einsatz h2 {
+  font-family: var(--textschrift);
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.einsatz p {
+  margin-top: 0.25rem;
+  font-family: var(--titelschrift);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.spielstand {
+  padding-inline: 0.75rem;
+}
+
+.spielstand strong {
+  margin-right: 0.5rem;
+  font-family: var(--titelschrift);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+/* Bingo */
+
+.namensleiste {
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-inline: 0.25rem;
+}
+
+.namensleiste button {
+  flex: none;
+  min-width: 3.5rem;
+  min-height: 3rem;
+  padding: 0.25rem 1rem;
+  border-radius: 1.5rem;
+  font-weight: 650;
+}
+
+.namensleiste button[aria-current='true'] {
+  background: var(--schrift);
+  color: var(--auf-akzent);
+}
+
+.karten {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.bingokarte {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(6.25rem, 1fr);
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.125rem;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.bingokarte button {
+  padding: 0.25rem;
+  border-radius: calc(var(--rundung) / 1.5);
+  background: var(--flaeche);
+  font-size: clamp(0.78125rem, 3.5vw, 0.9375rem);
+  line-height: 1.15;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.bingokarte button[aria-pressed='true'] {
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 600;
+}
+
+.bingokarte .in-linie {
+  box-shadow: inset 0 0 0 3px var(--schrift);
+}
+
+.zuletzt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding-inline: 0.75rem;
+  line-height: 1.2;
+}
+
+.zuletzt .knopf {
+  flex: none;
+}
+
+.abhakliste button {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--rand);
+  text-align: left;
+}
+
+.abhakliste button[aria-pressed='true'] {
+  border-radius: var(--rundung);
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 650;
+}

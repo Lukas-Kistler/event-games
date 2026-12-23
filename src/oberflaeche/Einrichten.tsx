@@ -1,49 +1,16 @@
-import { useEffect, useRef } from 'react'
-import type { Dispatch, ReactNode } from 'react'
+import type { Dispatch } from 'react'
 import { ALTERSSPANNEN, EVENTS, FIRMA_ARTEN } from '../inhalte/texte'
 import { MAX_SPIELER, MIN_SPIELER } from '../logik/spieler'
 import type { Entwurf, EventTyp } from '../logik/typen'
 import { kannStarten } from '../logik/zustand'
 import type { Aktion } from '../logik/zustand'
-import { Deckel } from './Deckel'
+import { EventBild } from '../stil/EventBild'
 import { DerbheitWahl } from './DerbheitWahl'
 import { InstallHinweis } from './InstallHinweis'
 import { NamenFeld } from './NamenFeld'
+import { Schirm } from './Schirm'
 
 const EVENT_TYPEN = Object.keys(EVENTS) as EventTyp[]
-
-function Schirm({
-  titel,
-  onZurueck,
-  children,
-}: {
-  titel: string
-  onZurueck?: () => void
-  children: ReactNode
-}) {
-  const h1 = useRef<HTMLHeadingElement>(null)
-  // Beim Wechsel des Schritts liest ein Screenreader die neue Frage vor.
-  useEffect(() => {
-    scrollTo(0, 0)
-    h1.current?.focus()
-  }, [])
-
-  return (
-    <main className="schirm">
-      <header className="kopf">
-        {onZurueck && (
-          <button className="knopf text zurueck" onClick={onZurueck}>
-            Zurück
-          </button>
-        )}
-        <h1 ref={h1} tabIndex={-1}>
-          {titel}
-        </h1>
-      </header>
-      {children}
-    </main>
-  )
-}
 
 export function Einrichten({
   entwurf,
@@ -64,7 +31,7 @@ export function Einrichten({
   if (schritt === 'event') {
     return (
       <Schirm key="event" titel="Was geht heute?">
-        <div className="deckelwahl">
+        <div className="eventwahl">
           {EVENT_TYPEN.map((t) => (
             <button
               key={t}
@@ -72,7 +39,7 @@ export function Einrichten({
               aria-pressed={typ === t}
               onClick={() => vor({ art: 'eventGetippt', typ: t })}
             >
-              <Deckel typ={t} />
+              <EventBild typ={t} />
             </button>
           ))}
         </div>
