@@ -1,0 +1,181 @@
+import {
+  MAX_SPIELER,
+  MIN_SPIELER,
+  darfPausieren,
+  istVoll,
+  pruefeName,
+  saeubereName,
+} from './spieler'
+import type {
+  Abend,
+  AppZustand,
+  Derbheit,
+  Entwurf,
+  EventTyp,
+  EventWahl,
+  Schritt,
+} from './typen'
+
+/** Zeit und IDs kommen von außen, damit hier alles vorhersagbar und testbar bleibt. */
+export type Aktion =
+  | { art: 'eventGetippt'; typ: EventTyp }
+  | { art: 'zusatzGewaehlt'; event: EventWahl }
+  | { art: 'derbheitGewaehlt'; derbheit: Derbheit }
+  | { art: 'nameDazu'; name: string }
+  | { art: 'nameWeg'; name: string }
+  | { art: 'zurueck' }
+  | { art: 'abendStarten'; ids: readonly string[]; jetzt: number }
+  | { art: 'derbheitGeaendert'; derbheit: Derbheit }
+  | { art: 'spielerDazu'; id: string; name: string }
+  | { art: 'spielerUmbenannt'; id: string; name: string }
+  | { art: 'spielerPausiert'; id: string; pausiert: boolean }
+  | { art: 'abendBeenden'; jetzt: number }
+  | { art: 'weiterspielen' }
+  | { art: 'neuerAbend' }
+
+export function leererEntwurf(namen: string[] = []): Entwurf {
+  return { schritt: 'event', typ: null, event: null, derbheit: null, namen }
+}
+
+export function startZustand(): AppZustand {
+  return { entwurf: leererEntwurf(), abend: null }
+}
+
+export function brauchtZusatz(typ: EventTyp | null): boolean {
+  return typ === 'geburtstag' || typ === 'firma'
+}
+
+export function schrittDavor(entwurf: Entwurf): Schritt | null {
+  switch (entwurf.schritt) {
+    case 'event':
+      return null
+    case 'zusatz':
+      return 'event'
+    case 'derbheit':
+      return brauchtZusatz(entwurf.typ) ? 'zusatz' : 'event'
+    case 'spieler':
+      return 'derbheit'
+  }
+}
+
+export function kannStarten(entwurf: Entwurf): boolean {
+  return (
+    entwurf.event !== null &&
+    entwurf.derbheit !== null &&
+    entwurf.namen.length >= MIN_SPIELER &&
+    entwurf.namen.length <= MAX_SPIELER
+  )
+}
+
+function aendereEntwurf(z: AppZustand, neu: Partial<Entwurf>): AppZustand {
+  return { ...z, entwurf: { ...z.entwurf, ...neu } }
+}
+
+/** Ändert nur einen laufenden Abend. Ohne Abend oder nach dem Ende passiert nichts. */
+function aendereAbend(z: AppZustand, aendere: (a: Abend) => Abend): AppZustand {
+  if (!z.abend || z.abend.beendet !== null) return z
+  const abend = aendere(z.abend)
+  return abend === z.abend ? z : { ...z, abend }
+}
+
+export function reduziere(z: AppZustand, aktion: Aktion): AppZustand {
+  switch (aktion.art) {
+    case 'eventGetippt': {
+      const { typ } = aktion
+      if (typ === 'geburtstag' || typ === 'firma') {
+        const event = z.entwurf.event?.typ === typ ? z.entwurf.event : null
+        return aendereEntwurf(z, { typ, event, schritt: 'zusatz' })
+      }
+      return aendereEntwurf(z, { typ, event: { typ }, schritt: 'derbheit' })
+    }
+
+    case 'zusatzGewaehlt':
+      return aendereEntwurf(z, {
+        typ: aktion.event.typ,
+        event: aktion.event,
+        schritt: 'derbheit',
+      })
+
+    case 'derbheitGewaehlt':
+      return aendereEntwurf(z, { derbheit: aktion.derbheit, schritt: 'spieler' })
+
+    case 'nameDazu': {
+      const { namen } = z.entwurf
+      if (namen.length >= MAX_SPIELER || pruefeName(aktion.name, namen)) return z
+      return aendereEntwurf(z, { namen: [...namen, saeubereName(aktion.name)] })
+    }
+
+    case 'nameWeg':
+      return aendereEntwurf(z, { namen: z.entwurf.namen.filter((n) => n !== aktion.name) })
+
+    case 'zurueck': {
+      const schritt = z.abend ? null : schrittDavor(z.entwurf)
+      return schritt ? aendereEntwurf(z, { schritt }) : z
+    }
+
+    case 'abendStarten': {
+      const { event, derbheit, namen } = z.entwurf
+      if (z.abend || !event || !derbheit || !kannStarten(z.entwurf)) return z
+      if (new Set(aktion.ids).size < namen.length) return z
+      return {
+        entwurf: leererEntwurf(),
+        abend: {
+          event,
+          derbheit,
+          spieler: namen.map((name, i) => ({ id: aktion.ids[i]!, name, pausiert: false })),
+          wertungen: [],
+          begonnen: aktion.jetzt,
+          beendet: null,
+        },
+      }
+    }
+
+    case 'derbheitGeaendert':
+      return aendereAbend(z, (a) => ({ ...a, derbheit: aktion.derbheit }))
+
+    case 'spielerDazu':
+      return aendereAbend(z, (a) => {
+        const vergeben = a.spieler.map((s) => s.name)
+        if (istVoll(a.spieler) || pruefeName(aktion.name, vergeben)) return a
+        const neu = { id: aktion.id, name: saeubereName(aktion.name), pausiert: false }
+        return { ...a, spieler: [...a.spieler, neu] }
+      })
+
+    case 'spielerUmbenannt':
+      return aendereAbend(z, (a) => {
+        const andere = a.spieler.filter((s) => s.id !== aktion.id).map((s) => s.name)
+        if (pruefeName(aktion.name, andere)) return a
+        const name = saeubereName(aktion.name)
+        return { ...a, spieler: a.spieler.map((s) => (s.id === aktion.id ? { ...s, name } : s)) }
+      })
+
+    case 'spielerPausiert':
+      return aendereAbend(z, (a) => {
+        const ziel = a.spieler.find((s) => s.id === aktion.id)
+        if (!ziel || ziel.pausiert === aktion.pausiert) return a
+        if (aktion.pausiert ? !darfPausieren(a.spieler) : istVoll(a.spieler)) return a
+        return {
+          ...a,
+          spieler: a.spieler.map((s) =>
+            s.id === aktion.id ? { ...s, pausiert: aktion.pausiert } : s,
+          ),
+        }
+      })
+
+    case 'abendBeenden':
+      return aendereAbend(z, (a) => ({ ...a, beendet: aktion.jetzt }))
+
+    case 'weiterspielen':
+      return z.abend ? { ...z, abend: { ...z.abend, beendet: null } } : z
+
+    case 'neuerAbend':
+      // Meist spielt dieselbe Runde wieder, deshalb bleiben die Namen stehen.
+      if (!z.abend || z.abend.beendet === null) return z
+      return {
+        entwurf: leererEntwurf(
+          z.abend.spieler.map((s) => s.name).slice(0, MAX_SPIELER),
+        ),
+        abend: null,
+      }
+  }
+}

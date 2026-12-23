@@ -1,0 +1,561 @@
+/* Kneipentisch bei Nacht: Flaschengrün, Pappe, Bier. Die Bierdeckel tragen die Farbe. */
+:root {
+  --flasche: #0d2a22;
+  --flasche-hell: #1a3f34;
+  --flasche-rand: #35604f;
+  --pappe: #f2e6cb;
+  --pappe-matt: #b3c4b1;
+  --bier: #f3b431;
+  --tinte: #2a1a08;
+  --himbeer: #ff8a93;
+
+  --schild: 'Caprasimo', Georgia, serif;
+  --text: 'Familjen Grotesk Variable', system-ui, sans-serif;
+
+  color-scheme: dark;
+  background: var(--flasche);
+  color: var(--pappe);
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+h1,
+h2 {
+  font-family: var(--schild);
+  font-weight: 400;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: 2.25rem;
+  line-height: 1.08;
+}
+
+h2 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bier);
+  outline-offset: 3px;
+}
+
+small {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--pappe-matt);
+}
+
+.leise {
+  color: var(--pappe-matt);
+}
+
+.nur-vorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Aufbau */
+
+.schirm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 30rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: calc(1rem + env(safe-area-inset-top)) calc(1.25rem + env(safe-area-inset-right))
+    calc(1.25rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left));
+}
+
+.kopf {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 7.5rem;
+}
+
+.zurueck {
+  margin-bottom: auto;
+}
+
+.fuss {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+  text-align: center;
+}
+
+.warnung {
+  padding: calc(0.75rem + env(safe-area-inset-top)) 1.25rem 0.75rem;
+  background: var(--himbeer);
+  color: var(--tinte);
+}
+
+/* Knöpfe */
+
+.knopf {
+  min-height: 3.25rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 650;
+}
+
+.knopf.haupt {
+  width: 100%;
+  min-height: 3.75rem;
+  background: var(--bier);
+  color: var(--tinte);
+  font-family: var(--schild);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.knopf.zweit {
+  background: var(--flasche-hell);
+}
+
+.knopf.text {
+  min-height: 3rem;
+  padding-inline: 0;
+  color: var(--bier);
+}
+
+.knopf.text .leise {
+  font-weight: 400;
+}
+
+.knopf:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.knopf:disabled {
+  background: var(--flasche-hell);
+  color: var(--pappe-matt);
+  cursor: default;
+}
+
+.knopf.text:disabled {
+  background: none;
+}
+
+/* Bierdeckel */
+
+.deckel {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--pappe);
+}
+
+.deckel-schrift {
+  font-family: var(--schild);
+  font-size: 17px;
+}
+
+.deckel-geburtstag {
+  --grund: #a82a47;
+  --akzent: #ffc95c;
+}
+
+.deckel-barhopping {
+  --grund: #e0a02a;
+  --akzent: #fff6e0;
+  color: var(--tinte);
+}
+
+.deckel-firma {
+  --grund: #2b6480;
+  --akzent: #ffc95c;
+}
+
+.deckel-silvester {
+  --grund: #35337a;
+  --akzent: #d9435e;
+}
+
+.deckelwahl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 0.75rem;
+}
+
+.deckelwahl button {
+  border-radius: 50%;
+  transition: transform 120ms ease-out;
+}
+
+/* Hingeworfen statt ausgerichtet */
+.deckelwahl button:nth-child(1) {
+  transform: rotate(-7deg);
+}
+.deckelwahl button:nth-child(2) {
+  transform: translateY(0.75rem) rotate(5deg);
+}
+.deckelwahl button:nth-child(3) {
+  transform: rotate(4deg);
+}
+.deckelwahl button:nth-child(4) {
+  transform: translateY(0.75rem) rotate(-6deg);
+}
+
+.deckelwahl button:active {
+  transform: rotate(0) scale(0.95);
+}
+
+.deckelwahl button[aria-pressed='true'] {
+  box-shadow: 0 0 0 4px var(--flasche), 0 0 0 7px var(--bier);
+}
+
+/* Auswahlzeilen */
+
+.zeilen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--flasche-hell);
+  text-align: left;
+}
+
+.zeile strong {
+  display: block;
+  font-family: var(--schild);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.zeile:active {
+  background: var(--flasche-rand);
+}
+
+.zeile[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--bier);
+}
+
+/* Strichliste */
+
+.striche {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+.striche svg {
+  flex: none;
+  fill: none;
+  stroke: var(--bier);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+}
+
+.striche .quer {
+  stroke: var(--himbeer);
+}
+
+/* Namen */
+
+.namenfeld label {
+  display: block;
+  margin-bottom: 0.375rem;
+}
+
+.namenfeld-zeile {
+  display: flex;
+  gap: 0.625rem;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--flasche-rand);
+  border-radius: 0.75rem;
+  background: transparent;
+}
+
+input:focus {
+  border-color: var(--bier);
+  outline: none;
+}
+
+.meldung {
+  min-height: 1.5rem;
+  padding-top: 0.25rem;
+  color: var(--himbeer);
+}
+
+.namen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.namen button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.25rem 1rem;
+  border-radius: 1.5rem;
+  background: var(--pappe);
+  color: var(--tinte);
+  font-weight: 650;
+}
+
+.namen svg {
+  width: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Startseite des Abends */
+
+.abend {
+  gap: 2rem;
+}
+
+.abendkopf {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+}
+
+.abendkopf > div {
+  min-width: 0;
+}
+
+.abendkopf .deckel {
+  flex: none;
+  width: 6.5rem;
+  transform: rotate(-7deg);
+}
+
+.abendkopf h1 {
+  font-size: 1.625rem;
+}
+
+.abschnittkopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rangliste li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 2.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--flasche-rand);
+}
+
+.rang-name {
+  overflow-wrap: anywhere;
+  font-size: 1.1875rem;
+  font-weight: 650;
+}
+
+.rang-name small {
+  font-weight: 400;
+}
+
+.rangliste .striche {
+  max-width: 8rem;
+  justify-content: flex-end;
+}
+
+.rang-punkte {
+  font-family: var(--schild);
+  font-size: 1.375rem;
+  text-align: right;
+}
+
+.pausiert .rang-name,
+.pausiert .rang-punkte,
+.pausiert input {
+  color: var(--pappe-matt);
+}
+
+.spiele {
+  margin-top: 0.75rem;
+}
+
+.spiele li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.625rem;
+}
+
+.spiele strong {
+  font-size: 1.1875rem;
+  font-weight: 650;
+}
+
+.spiele em {
+  flex: none;
+  font-style: normal;
+  color: var(--pappe-matt);
+}
+
+/* Abschluss */
+
+.abschluss .deckel {
+  width: 11rem;
+  margin: 1rem auto 0;
+  transform: rotate(-7deg);
+}
+
+.abschluss h1 {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* Fenster von unten */
+
+.blatt {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: #143329;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+.blatt::backdrop {
+  background: rgb(4 16 12 / 70%);
+}
+
+.blatt-inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+.blatt form[method='dialog'] {
+  display: flex;
+  justify-content: center;
+}
+
+.spielerliste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.spielerliste li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.spielerliste .knopf {
+  flex: none;
+  min-width: 6.5rem;
+}
+
+/* Hinweis zum Installieren */
+
+.hinweis {
+  margin-top: auto;
+  padding: 1rem 1.25rem 0.5rem;
+  border: 2px dashed var(--flasche-rand);
+  border-radius: 0.75rem;
+}
+
+.hinweis-knoepfe {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 0.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blatt[open] {
+    animation: hoch 180ms ease-out;
+  }
+
+  @keyframes hoch {
+    from {
+      transform: translateY(3rem);
+    }
+  }
+}
