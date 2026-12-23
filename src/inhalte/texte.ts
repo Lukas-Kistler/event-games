@@ -10,7 +10,9 @@ import type {
 
 export const EVENTS: Record<EventTyp, string> = {
   geburtstag: 'Geburtstag',
+  hochzeit: 'Hochzeit',
   barhopping: 'Bar Hopping',
+  freunde: 'Freundetreffen',
   firma: 'Firma / Büro',
   silvester: 'Silvester',
 }
@@ -36,6 +38,9 @@ export const SPIELE: Record<SpielArt, { titel: string; text: string }> = {
   bingo: { titel: 'Moment-Bingo', text: 'Abhaken, was auf dem Event passiert' },
   prognose: { titel: 'Live-Prognosen', text: 'Tippen, was heute noch passiert' },
   woerter: { titel: 'Wörter einbauen', text: 'Geheimes Wort ins Gespräch schmuggeln' },
+  odds: { titel: 'Odds Game', text: 'Wie hoch sind die Chancen, dass du …' },
+  aufgaben: { titel: 'Real-Life-Aufgaben', text: 'Kleine Aufgaben mit echten Leuten' },
+  foto: { titel: 'Foto-Bingo', text: 'Dinge finden und fotografieren' },
 }
 
 export const STUFEN: Record<Stufe, string> = {

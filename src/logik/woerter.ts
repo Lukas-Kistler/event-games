@@ -14,7 +14,6 @@ import { ausSaat, mische } from './zufall'
 import type { Zufall } from './zufall'
 
 export const WORT_PUNKTE: Record<Stufe, number> = { leicht: 1, mittel: 2, schwer: 3 }
-export const LIMITS = [15, 30, 60]
 /** Reicht auch zu zehnt, wenn jeder einmal tauscht. */
 const JE_STUFE = 8
 export const MAX_WOERTER = 60

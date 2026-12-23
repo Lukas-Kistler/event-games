@@ -4,13 +4,14 @@ import { STUFEN } from '../../inhalte/texte'
 import { MAX_EINTRAGSLAENGE, pruefeEintrag } from '../../logik/eintrag'
 import { aktive } from '../../logik/spieler'
 import type { Derbheit, Spieler, Stufe, WoerterEntwurf, Wort } from '../../logik/typen'
-import { LIMITS, MAX_WOERTER, kannWoerterStarten } from '../../logik/woerter'
+import { MAX_WOERTER, kannWoerterStarten } from '../../logik/woerter'
 import type { Aktion } from '../../logik/zustand'
 import { Auswahl } from '../Auswahl'
 import { Blatt } from '../Blatt'
 import { EinsatzFeld } from '../EinsatzFeld'
 import { Schirm } from '../Schirm'
 import { Kreuz } from '../Symbole'
+import { ZeitWahl } from '../ZeitWahl'
 import { neueId, neueSaat } from '../umgebung'
 
 const STUFEN_WAHL = (Object.keys(STUFEN) as Stufe[]).map((wert) => ({ wert, titel: STUFEN[wert] }))
@@ -181,10 +182,8 @@ export function WoerterVorbereiten({
             : 'Die App lost jedem einen Zeugen aus. Nur der kennt das Wort und bestätigt es.'}
         </p>
       </div>
-      <Auswahl
-        titel="So lange habt ihr Zeit"
-        wert={limit}
-        optionen={[...LIMITS.map((l) => ({ wert: l, titel: `${l} Min.` })), { wert: 0, titel: 'Ohne' }]}
+      <ZeitWahl
+        limit={limit}
         onWahl={(l) => tu({ art: 'entwurfGeaendert', neu: { limit: l } })}
       />
       <EinsatzFeld

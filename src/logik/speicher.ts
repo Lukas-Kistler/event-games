@@ -1,4 +1,5 @@
 import { FELDER } from './bingo'
+import { FOTO_FELDER } from './foto'
 import {
   eines,
   istObjekt,
@@ -55,13 +56,13 @@ export type Ablage = Pick<Storage, 'getItem' | 'setItem'>
 const event = eines(
   objekt({ typ: wert('geburtstag'), alter: wert('18-25', '26-45', '46+') }),
   objekt({ typ: wert('firma'), art: wert('feier', 'arbeitstag') }),
-  objekt({ typ: wert('barhopping', 'silvester') }),
+  objekt({ typ: wert('hochzeit', 'barhopping', 'freunde', 'silvester') }),
 )
 const derbheit = wert('harmlos', 'frech', 'derb')
 
 const formEntwurf = objekt({
   schritt: wert('event', 'zusatz', 'derbheit', 'spieler'),
-  typ: wert(null, 'geburtstag', 'barhopping', 'firma', 'silvester'),
+  typ: wert(null, 'geburtstag', 'hochzeit', 'barhopping', 'freunde', 'firma', 'silvester'),
   event: oderNull(event),
   derbheit: oderNull(derbheit),
   namen: liste(text),
@@ -164,12 +165,73 @@ const woerterEntwurf = objekt({
   einsatz: text,
 })
 
+const oddsRunde = objekt({
+  ...runde,
+  art: wert('odds'),
+  mutprobe: text,
+  von: text,
+  fuer: text,
+  bis: oderNull(zahl),
+  zahlFuer: oderNull(zahl),
+  zahlVon: oderNull(zahl),
+  ergebnis: wert('gemacht', 'gekniffen', null),
+})
+const oddsEntwurf = objekt({ art: wert('odds'), mutprobe: text, von: text, fuer: text })
+
+const aufgabe = objekt({ text, punkte: zahl })
+const aufgabenRunde = objekt({
+  ...runde,
+  art: wert('aufgaben'),
+  limit: zahl,
+  zettel: liste(
+    objekt({
+      spielerId: text,
+      aufgabe,
+      getauscht: wahrheit,
+      ergebnis: wert('geschafft', 'gekniffen', null),
+    }),
+  ),
+  vorrat: liste(aufgabe),
+})
+const aufgabenEntwurf = objekt({
+  art: wert('aufgaben'),
+  limit: zahl,
+  eigene: liste(aufgabe),
+  topf: liste(aufgabe),
+  einsatz: text,
+})
+
+const fotoRunde = objekt({
+  ...runde,
+  art: wert('foto'),
+  limit: zahl,
+  felder: (w) => liste(text)(w) && (w as string[]).length === FOTO_FELDER,
+  funde: liste(objekt({ feld: text, spielerId: text, fotoId: oderNull(text) })),
+})
+const fotoEntwurf = objekt({
+  art: wert('foto'),
+  eintraege: liste(text),
+  limit: zahl,
+  einsatz: text,
+})
+
 const abend = objekt({
   event,
   derbheit,
   spieler: liste(objekt({ id: text, name: text, pausiert: wahrheit })),
-  runden: liste(eines(bingoRunde, prognoseRunde, woerterRunde)),
-  entwurf: oderNull(eines(bingoEntwurf, prognoseEntwurf, woerterEntwurf)),
+  runden: liste(
+    eines(bingoRunde, prognoseRunde, woerterRunde, oddsRunde, aufgabenRunde, fotoRunde),
+  ),
+  entwurf: oderNull(
+    eines(
+      bingoEntwurf,
+      prognoseEntwurf,
+      woerterEntwurf,
+      oddsEntwurf,
+      aufgabenEntwurf,
+      fotoEntwurf,
+    ),
+  ),
   ansicht: eines(
     objekt({ art: wert('start', 'entwurf', 'prognosen') }),
     objekt({ art: wert('runde'), id: text }),

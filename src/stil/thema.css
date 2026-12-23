@@ -38,7 +38,18 @@
 .eventbild-barhopping {
   --bild-grund: #e0a02a;
   --bild-akzent: #fff6e0;
-  color: var(--auf-akzent);
+  --bild-schrift: var(--auf-akzent);
+}
+
+.eventbild-hochzeit {
+  --bild-grund: #f2e6cb;
+  --bild-akzent: #a82a47;
+  --bild-schrift: #2a5c4a;
+}
+
+.eventbild-freunde {
+  --bild-grund: #c2562f;
+  --bild-akzent: #ffd98a;
 }
 
 .eventbild-firma {

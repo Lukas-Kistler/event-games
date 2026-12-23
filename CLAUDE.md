@@ -34,6 +34,8 @@ Jede Änderung läuft über eine Aktion in `src/logik/zustand.ts`, die Regeln ei
 
 **Speicherformat:** Ändert sich der Aufbau von `AppZustand`, in `src/logik/speicher.ts` die `VERSION` erhöhen, einen Umbau für alte Stände ergänzen, die Prüfung anpassen und einen Test dazu schreiben. Sonst verlieren Leute ihren laufenden Abend.
 
+**Fotos** aus dem Foto-Bingo liegen getrennt davon in IndexedDB (`src/oberflaeche/foto/fotos.ts`), im Zustand steht nur ihre ID. `App.tsx` löscht alles, was keine Runde mehr braucht.
+
 ## Gestaltung (vorläufig)
 
 Kneipentisch bei Nacht: Flaschengrün, Pappe, Biergelb. Jedes Event ist ein Bierdeckel, Punkte sind eine Strichliste. Überschriften in Caprasimo, Text in Familjen Grotesk, beide liegen in der App. Tippflächen mindestens 48 Pixel, `e2e/hilfe.ts` prüft das.

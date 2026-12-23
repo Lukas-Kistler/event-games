@@ -24,6 +24,29 @@ const MOTIVE: Record<EventTyp, ReactNode> = {
       <path d="M40 119h80" stroke="currentColor" strokeWidth="6" />
     </>
   ),
+  hochzeit: (
+    <>
+      <circle cx="68" cy="94" r="21" fill="none" stroke="currentColor" strokeWidth="7" />
+      <circle cx="93" cy="94" r="21" fill="none" stroke="currentColor" strokeWidth="7" />
+      <path
+        d="M80 66q-13-8-13-16 0-7 7-7 4 0 6 4 2-4 6-4 7 0 7 7 0 8-13 16z"
+        fill="var(--bild-akzent)"
+      />
+    </>
+  ),
+  freunde: (
+    <>
+      <path d="M56 86V70q0-8 8-8h32q8 0 8 8v16" fill="currentColor" />
+      <path d="M50 116v7M110 116v7" stroke="currentColor" strokeWidth="6" />
+      <path
+        d="M42 90q0-8 8-8t8 8v8h44v-8q0-8 8-8t8 8v18q0 8-8 8H50q-8 0-8-8z"
+        fill="currentColor"
+        stroke="var(--bild-grund)"
+        strokeWidth="3"
+      />
+      <path d="M71 68h18v16H71z" fill="var(--bild-akzent)" transform="rotate(12 80 76)" />
+    </>
+  ),
   barhopping: (
     <>
       <path d="M96 72h11q9 0 9 9v16q0 9-9 9H96" fill="none" stroke="currentColor" strokeWidth="7" />

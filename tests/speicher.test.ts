@@ -72,6 +72,41 @@ describe('Speicher', () => {
     expect(lade(a)).toEqual(abend)
   })
 
+  it('lädt auch Odds Game, Aufgaben und Foto-Bingo', () => {
+    const jetzt = JETZT
+    const mutprobe = { art: 'odds' as const, mutprobe: 'singst', von: 's0', fuer: 's1' }
+    const topf = ['A', 'B', 'C', 'D'].map((text) => ({ text, punkte: 2 }))
+    const aufgaben = { art: 'aufgaben' as const, limit: 0, eigene: [], topf, einsatz: '' }
+    const eintraege = Array.from({ length: 9 }, (_, i) => `Ding ${i}`)
+    const foto = { art: 'foto' as const, eintraege, limit: 15, einsatz: 'Eis' }
+    const fund = (feld: string, fotoId: string | null) => ({ feld, spielerId: 's0', fotoId })
+    const mit = spiele(
+      [
+        { art: 'spielVorbereiten', entwurf: mutprobe },
+        { art: 'rundeStarten', id: 'o', saat: 1, jetzt },
+        { art: 'oddsChance', id: 'o', bis: 3, zahl: 2 },
+        { art: 'oddsZahl', id: 'o', zahl: 2 },
+        { art: 'oddsErgebnis', id: 'o', ergebnis: 'gemacht', jetzt },
+        { art: 'spielVorbereiten', entwurf: aufgaben },
+        { art: 'rundeStarten', id: 'a', saat: 1, jetzt },
+        { art: 'aufgabeGetauscht', id: 'a', spielerId: 's0' },
+        { art: 'aufgabeErgebnis', id: 'a', spielerId: 's0', ergebnis: 'geschafft' },
+        { art: 'spielVorbereiten', entwurf: foto },
+        { art: 'rundeStarten', id: 'f', saat: 1, jetzt },
+        { art: 'fotoGefunden', id: 'f', fund: fund('Ding 1', 'foto-a') },
+        { art: 'fotoGefunden', id: 'f', fund: fund('Ding 2', null) },
+      ],
+      laufenderAbend(),
+    )
+    expect(mit.abend!.runden).toHaveLength(3)
+    for (const entwurf of [mutprobe, aufgaben, foto]) {
+      const a = ablage()
+      const zustand = spiele([{ art: 'spielVorbereiten', entwurf }], mit)
+      sichere(a, zustand)
+      expect(lade(a)).toEqual(zustand)
+    }
+  })
+
   it('macht auch mitten im Einrichten weiter', () => {
     const a = ablage()
     const z = spiele([

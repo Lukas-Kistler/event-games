@@ -9,8 +9,10 @@ Stand: 23.12.2026
 | 3 | Live-Prognosen | fertig |
 | 4 | Wörter einbauen | fertig |
 | 5 | Inhalte und Feinschliff | fertig |
+| danach | Events Hochzeit und Freundetreffen | fertig |
+| danach | Odds Game, Real-Life-Aufgaben, Foto-Bingo | fertig |
 
-**Nächster Schritt:** Version 1 ist gebaut. Das Team testet alle drei Spiele auf dem Handy und legt danach den endgültigen Stil fest.
+**Nächster Schritt:** Das Team testet die neuen Spiele auf dem Handy, sammelt Feintuning für alle Spiele und legt danach den endgültigen Stil fest.
 
 ## Entschieden mit dem Go zu Paket 1
 
@@ -32,6 +34,15 @@ Diese Einzelheiten lässt die Bauanleitung offen. Das Team kann sie jederzeit ä
 - Beendet ihr den Abend, während noch etwas läuft, zählt der Stand in diesem Moment.
 - Wer pausiert, bleibt in Runden dabei, die schon laufen. Wer neu dazukommt, spielt ab der nächsten mit.
 
+## Entschieden beim Bauen der neuen Spiele
+
+Auch diese Einzelheiten kann das Team jederzeit ändern.
+
+- Odds Game: Die herausgeforderte Person wählt die Chance (1 zu 3, 5, 10, 20 oder 50) und gleich ihre Zahl, danach die andere. Bei gleicher Zahl gilt es: Gemacht bringt 3 Punkte, Kneifen schenkt der anderen Person 1. Einen Einsatz gibt es nicht, die Mutprobe ist der Einsatz.
+- Aufgaben: Jeder zieht eine, einmal tauschen ist frei. Harmlos bringt 1 Punkt, frech 2, derb 3, bei eigenen legt ihr es fest. Die Aufgaben sind für alle sichtbar.
+- Foto-Bingo: Eine gemeinsame Karte mit 3 mal 3 Dingen. Jeder Fund bringt 1 Punkt, wer damit eine Reihe vollmacht, bekommt 2 extra. Die Gruppe entscheidet selbst, ob ein Foto zählt.
+- Foto-Bingo: Fotos werden verkleinert, bleiben auf dem Handy und werden gelöscht, sobald die Runde oder der Abend weg ist. Ist der Speicher voll, zählt der Fund ohne Bild.
+
 ## Was nur auf echten Handys zu prüfen ist
 
-Die automatischen Tests laufen in Chromium. Auf dem iPhone selbst prüfen: Installieren, Schließen und Weiterspielen, Start im Flugmodus, Tastatur bei Namen und Einträgen, Auswahl der Uhrzeit, und ob sich ein geheimes Wort durch Halten zeigt, ohne dass sich ein Menü öffnet.
+Die automatischen Tests laufen in Chromium. Auf dem iPhone selbst prüfen: Installieren, Schließen und Weiterspielen, Start im Flugmodus, Tastatur bei Namen und Einträgen, Auswahl der Uhrzeit, Kamera im Foto-Bingo, und ob sich ein geheimes Wort durch Halten zeigt, ohne dass sich ein Menü öffnet.

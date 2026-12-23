@@ -36,7 +36,9 @@ export function textVorrat(
   event: EventWahl,
   derbheit: Derbheit,
 ): Vorschlag[] {
-  return themen(event).flatMap((t) =>
-    bisDerbheit(inhalt[t], derbheit).map((e) => ({ text: e.wert, derbheit: e.derbheit })),
-  )
+  return themen(event).flatMap((t) => vorschlaege(inhalt[t], derbheit))
+}
+
+export function vorschlaege(inhalt: NachDerbheit<string>, derbheit: Derbheit): Vorschlag[] {
+  return bisDerbheit(inhalt, derbheit).map((e) => ({ text: e.wert, derbheit: e.derbheit }))
 }

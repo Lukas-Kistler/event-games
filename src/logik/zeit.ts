@@ -1,4 +1,6 @@
 export const MINUTE = 60_000
+/** Zeitlimits zur Auswahl, in Minuten */
+export const LIMITS = [15, 30, 60]
 
 /** Schneidet Sekunden ab: Verglichen wird, was auf der Uhr steht. */
 export function aufMinute(zeit: number): number {

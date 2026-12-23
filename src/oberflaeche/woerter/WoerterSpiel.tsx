@@ -235,7 +235,7 @@ export function WoerterSpiel({
   return (
     <Schirm
       key="laeuft"
-      titel={alleDurch ? 'Alle sind durch' : restText(runde, jetzt)}
+      titel={alleDurch ? 'Alle sind durch' : restText(ende, jetzt)}
       zurueck="Zum Abend"
       onZurueck={zurueck}
     >

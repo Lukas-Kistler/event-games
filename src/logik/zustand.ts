@@ -1,5 +1,11 @@
+import { reduziereAufgaben, starteAufgaben } from './aufgaben'
+import type { AufgabenAktion } from './aufgaben'
 import { reduziereBingo, starteBingo } from './bingo'
 import type { BingoAktion } from './bingo'
+import { reduziereFoto, starteFoto } from './foto'
+import type { FotoAktion } from './foto'
+import { reduziereOdds, starteOdds } from './odds'
+import type { OddsAktion } from './odds'
 import { reduzierePrognose, startePrognosen } from './prognose'
 import type { PrognoseAktion } from './prognose'
 import { reduziereTopf, reduziereWoerter, starteWoerter } from './woerter'
@@ -16,11 +22,14 @@ import type {
   Abend,
   Ansicht,
   AppZustand,
+  AufgabenEntwurf,
   BingoEntwurf,
   Derbheit,
   Entwurf,
   EventTyp,
   EventWahl,
+  FotoEntwurf,
+  OddsEntwurf,
   PrognoseEntwurf,
   Runde,
   Schritt,
@@ -53,6 +62,9 @@ export type Aktion =
         | Partial<Omit<BingoEntwurf, 'art' | 'eintraege'>>
         | Partial<Omit<PrognoseEntwurf, 'art'>>
         | Partial<Omit<WoerterEntwurf, 'art' | 'woerter'>>
+        | Partial<Omit<OddsEntwurf, 'art'>>
+        | Partial<Omit<AufgabenEntwurf, 'art'>>
+        | Partial<Omit<FotoEntwurf, 'art'>>
     }
   | { art: 'rundeStarten'; id: string; saat: number; jetzt: number }
   | { art: 'rundeBeenden'; id: string; jetzt: number }
@@ -64,6 +76,9 @@ export type Aktion =
   | { art: 'prognoseWeg'; id: string }
   | TopfAktion
   | WoerterAktion
+  | OddsAktion
+  | AufgabenAktion
+  | FotoAktion
 
 export function leererEntwurf(namen: string[] = []): Entwurf {
   return { schritt: 'event', typ: null, event: null, derbheit: null, namen }
@@ -123,6 +138,12 @@ function starte(
       return startePrognosen(abend.entwurf, abend, start)
     case 'woerter':
       return einzeln(starteWoerter(abend.entwurf, abend, start))
+    case 'odds':
+      return einzeln(starteOdds(abend.entwurf, abend, start))
+    case 'aufgaben':
+      return einzeln(starteAufgaben(abend.entwurf, abend, start))
+    case 'foto':
+      return einzeln(starteFoto(abend.entwurf, start))
     default:
       return []
   }
@@ -132,9 +153,9 @@ function aendereRunde(abend: Abend, id: string, aendere: (r: Runde) => Runde): A
   return { ...abend, runden: abend.runden.map((r) => (r.id === id ? aendere(r) : r)) }
 }
 
-/** Eine Prognose wieder zu öffnen heißt, die Auflösung zurückzunehmen. */
+/** Prognosen und Odds enden mit einer Antwort. Wieder öffnen heißt dort, sie zurückzunehmen. */
 function wiederOffen(runde: Runde): Runde {
-  return runde.art === 'prognose'
+  return runde.art === 'prognose' || runde.art === 'odds'
     ? { ...runde, beendet: null, ergebnis: null }
     : { ...runde, beendet: null }
 }
@@ -316,6 +337,28 @@ export function reduziere(z: AppZustand, aktion: Aktion): AppZustand {
     case 'wortErgebnis':
       return aendereAbend(z, (a) =>
         aendereRunde(a, aktion.id, (r) => (r.art === 'woerter' ? reduziereWoerter(r, aktion) : r)),
+      )
+
+    case 'oddsChance':
+    case 'oddsZahl':
+    case 'oddsNochmal':
+    case 'oddsErgebnis':
+      return aendereAbend(z, (a) =>
+        aendereRunde(a, aktion.id, (r) => (r.art === 'odds' ? reduziereOdds(r, aktion) : r)),
+      )
+
+    case 'aufgabeGetauscht':
+    case 'aufgabeErgebnis':
+      return aendereAbend(z, (a) =>
+        aendereRunde(a, aktion.id, (r) =>
+          r.art === 'aufgaben' ? reduziereAufgaben(r, aktion) : r,
+        ),
+      )
+
+    case 'fotoGefunden':
+    case 'fotoZurueck':
+      return aendereAbend(z, (a) =>
+        aendereRunde(a, aktion.id, (r) => (r.art === 'foto' ? reduziereFoto(r, aktion) : r)),
       )
 
     default:

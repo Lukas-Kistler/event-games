@@ -1,4 +1,10 @@
-export type EventTyp = 'geburtstag' | 'barhopping' | 'firma' | 'silvester'
+export type EventTyp =
+  | 'geburtstag'
+  | 'hochzeit'
+  | 'barhopping'
+  | 'freunde'
+  | 'firma'
+  | 'silvester'
 export type Altersspanne = '18-25' | '26-45' | '46+'
 export type FirmaArt = 'feier' | 'arbeitstag'
 export type Derbheit = 'harmlos' | 'frech' | 'derb'
@@ -6,7 +12,9 @@ export type Derbheit = 'harmlos' | 'frech' | 'derb'
 export type EventWahl =
   | { typ: 'geburtstag'; alter: Altersspanne }
   | { typ: 'firma'; art: FirmaArt }
+  | { typ: 'hochzeit' }
   | { typ: 'barhopping' }
+  | { typ: 'freunde' }
   | { typ: 'silvester' }
 
 export interface Spieler {
@@ -133,8 +141,92 @@ export interface WoerterEntwurf {
   einsatz: string
 }
 
-export type Runde = BingoRunde | PrognoseRunde | WoerterRunde
-export type SpielEntwurf = BingoEntwurf | PrognoseEntwurf | WoerterEntwurf
+export interface OddsRunde extends RundeBasis {
+  art: 'odds'
+  /** Setzt den Satz „Wie hoch sind die Chancen, dass du …“ fort. */
+  mutprobe: string
+  /** Wer herausfordert */
+  von: string
+  /** Wer es vielleicht machen muss */
+  fuer: string
+  /** Die Chance steht 1 zu `bis`. */
+  bis: number | null
+  zahlFuer: number | null
+  zahlVon: number | null
+  ergebnis: 'gemacht' | 'gekniffen' | null
+}
+
+export interface OddsEntwurf {
+  art: 'odds'
+  mutprobe: string
+  von: string
+  fuer: string
+}
+
+export interface Aufgabe {
+  text: string
+  punkte: number
+}
+
+export interface AufgabenRunde extends RundeBasis {
+  art: 'aufgaben'
+  /** Minuten, 0 heißt ohne Zeitlimit */
+  limit: number
+  zettel: {
+    spielerId: string
+    aufgabe: Aufgabe
+    getauscht: boolean
+    ergebnis: 'geschafft' | 'gekniffen' | null
+  }[]
+  /** Übrige Aufgaben zum Tauschen */
+  vorrat: Aufgabe[]
+}
+
+export interface AufgabenEntwurf {
+  art: 'aufgaben'
+  limit: number
+  eigene: Aufgabe[]
+  topf: Aufgabe[]
+  einsatz: string
+}
+
+export interface FotoFund {
+  feld: string
+  spielerId: string
+  /** Das Bild selbst liegt nur auf dem Handy. `null`, wenn es sich nicht speichern ließ. */
+  fotoId: string | null
+}
+
+export interface FotoRunde extends RundeBasis {
+  art: 'foto'
+  limit: number
+  /** 9 Dinge, Zeile für Zeile */
+  felder: string[]
+  /** In der Reihenfolge, in der sie gefunden wurden */
+  funde: FotoFund[]
+}
+
+export interface FotoEntwurf {
+  art: 'foto'
+  eintraege: string[]
+  limit: number
+  einsatz: string
+}
+
+export type Runde =
+  | BingoRunde
+  | PrognoseRunde
+  | WoerterRunde
+  | OddsRunde
+  | AufgabenRunde
+  | FotoRunde
+export type SpielEntwurf =
+  | BingoEntwurf
+  | PrognoseEntwurf
+  | WoerterEntwurf
+  | OddsEntwurf
+  | AufgabenEntwurf
+  | FotoEntwurf
 export type SpielArt = Runde['art']
 
 /** Welcher Bildschirm des Abends offen ist. Wird mitgespeichert. */

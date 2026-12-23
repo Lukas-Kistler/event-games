@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest'
+import { AUFGABEN } from '../src/inhalte/aufgaben'
 import { BINGO } from '../src/inhalte/bingo'
 import { EINSAETZE } from '../src/inhalte/einsaetze'
+import { FOTODINGE } from '../src/inhalte/fotodinge'
+import { MUTPROBEN } from '../src/inhalte/mutproben'
 import { PROGNOSEN } from '../src/inhalte/prognosen'
+import { EVENTS as EVENTNAMEN } from '../src/inhalte/texte'
 import { textVorrat } from '../src/inhalte/themen'
 import { WOERTER } from '../src/inhalte/woerter'
 import type { NachDerbheit, NachThema, Thema } from '../src/inhalte/themen'
+import { MAX_AUFGABE } from '../src/logik/aufgaben'
+import { MAX_MUTPROBE } from '../src/logik/odds'
 import { MAX_FRAGE, typDerFrage } from '../src/logik/prognose'
 import type { EventTyp, EventWahl } from '../src/logik/typen'
 
-const GRUNDTHEMEN: EventTyp[] = ['geburtstag', 'barhopping', 'firma', 'silvester']
+const GRUNDTHEMEN: EventTyp[] = Object.keys(EVENTNAMEN) as EventTyp[]
 const ZUSAETZE = Object.keys(BINGO).filter((t) => t.includes(':')) as Thema[]
 const EVENTS: EventWahl[] = [
   { typ: 'geburtstag', alter: '18-25' },
@@ -16,7 +22,9 @@ const EVENTS: EventWahl[] = [
   { typ: 'geburtstag', alter: '46+' },
   { typ: 'firma', art: 'feier' },
   { typ: 'firma', art: 'arbeitstag' },
+  { typ: 'hochzeit' },
   { typ: 'barhopping' },
+  { typ: 'freunde' },
   { typ: 'silvester' },
 ]
 
@@ -90,4 +98,24 @@ describe('Derbheit', () => {
 
 it('gibt 15 Einsätze', () => {
   expect(anzahl(EINSAETZE)).toBeGreaterThanOrEqual(15)
+})
+
+it('gibt mindestens 40 Mutproben, die in den Satz passen', () => {
+  const texte = texteVon(MUTPROBEN)
+  expect(texte.length).toBeGreaterThanOrEqual(40)
+  expect(new Set(texte).size).toBe(texte.length)
+  expect(texte.filter((t) => t.length > MAX_MUTPROBE || /[?.!]$/.test(t))).toEqual([])
+})
+
+it.each(GRUNDTHEMEN)('hat für %s genug Aufgaben und Fotodinge', (typ) => {
+  const aufgaben = [AUFGABEN.alle, AUFGABEN[typ]].flatMap(texteVon)
+  expect(new Set(aufgaben).size).toBe(aufgaben.length)
+  expect(aufgaben.filter((t) => t.length > MAX_AUFGABE)).toEqual([])
+  // Zu zehnt bekommt jeder eine, auch wenn nur Harmloses erlaubt ist.
+  expect(AUFGABEN.alle.harmlos.length + AUFGABEN[typ].harmlos.length).toBeGreaterThan(10)
+
+  const dinge = [...FOTODINGE.alle, ...FOTODINGE[typ]]
+  expect(new Set(dinge).size).toBe(dinge.length)
+  expect(dinge.length).toBeGreaterThanOrEqual(27)
+  expect(dinge.filter((t) => t.length > 32)).toEqual([])
 })

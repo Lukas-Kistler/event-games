@@ -16,20 +16,24 @@ export const MAX_ZIEL = 5
 const PUNKTE_BINGO = 5
 const PUNKTE_GEMEINSAM = 3
 
-const reihe = Array.from({ length: SEITE }, (_, i) => i)
 /** Alle Reihen, Spalten und die beiden Diagonalen als Feldnummern */
-export const LINIEN: readonly (readonly number[])[] = [
-  ...reihe.map((z) => reihe.map((s) => z * SEITE + s)),
-  ...reihe.map((s) => reihe.map((z) => z * SEITE + s)),
-  reihe.map((i) => i * SEITE + i),
-  reihe.map((i) => i * SEITE + (SEITE - 1 - i)),
-]
+export function linien(seite: number): readonly (readonly number[])[] {
+  const reihe = Array.from({ length: seite }, (_, i) => i)
+  return [
+    ...reihe.map((z) => reihe.map((s) => z * seite + s)),
+    ...reihe.map((s) => reihe.map((z) => z * seite + s)),
+    reihe.map((i) => i * seite + i),
+    reihe.map((i) => i * seite + (seite - 1 - i)),
+  ]
+}
+export const LINIEN = linien(SEITE)
 
 export function volleLinien(
   felder: readonly string[],
   markiert: ReadonlySet<string>,
+  moeglich = LINIEN,
 ): (readonly number[])[] {
-  return LINIEN.filter((linie) => linie.every((f) => markiert.has(felder[f]!)))
+  return moeglich.filter((linie) => linie.every((f) => markiert.has(felder[f]!)))
 }
 
 export function verteile(

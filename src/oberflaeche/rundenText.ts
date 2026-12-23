@@ -3,7 +3,10 @@ import { bingoStand, gemeinsameLinien, gewinner } from '../logik/bingo'
 import { naechsterTipper, treffer } from '../logik/prognose'
 import { station, woerterEnde } from '../logik/woerter'
 import type {
+  AufgabenRunde,
   BingoRunde,
+  FotoRunde,
+  OddsRunde,
   PrognoseRunde,
   PrognoseTyp,
   Runde,
@@ -11,6 +14,9 @@ import type {
   Tipp,
   WoerterRunde,
 } from '../logik/typen'
+import { aufgabenEnde } from '../logik/aufgaben'
+import { fotoEnde, fotoSieger } from '../logik/foto'
+import { istTreffer, oddsDran } from '../logik/odds'
 import { MINUTE, alsUhrzeit } from '../logik/zeit'
 
 const liste = new Intl.ListFormat('de', { type: 'conjunction' })
@@ -67,16 +73,40 @@ export function prognoseErgebnis(runde: PrognoseRunde, spieler: readonly Spieler
 }
 
 /** „Kim hat’s geschafft“ */
-export function woerterErgebnis(runde: WoerterRunde, spieler: readonly Spieler[]): string {
-  const ids = runde.aufgaben.filter((a) => a.ergebnis === 'geschafft').map((a) => a.spielerId)
+function geschafft(ids: readonly string[], alle: number, spieler: readonly Spieler[]): string {
   if (ids.length === 0) return 'Niemand hat’s geschafft'
-  if (ids.length === runde.aufgaben.length) return 'Alle haben’s geschafft'
+  if (ids.length === alle) return 'Alle haben’s geschafft'
   return `${namen(ids, spieler)} ${ids.length === 1 ? 'hat’s' : 'haben’s'} geschafft`
 }
 
+export function woerterErgebnis(runde: WoerterRunde, spieler: readonly Spieler[]): string {
+  const ids = runde.aufgaben.filter((a) => a.ergebnis === 'geschafft').map((a) => a.spielerId)
+  return geschafft(ids, runde.aufgaben.length, spieler)
+}
+
+export function punkteText(punkte: number): string {
+  return punkte === 1 ? '1 Punkt' : `${punkte} Punkte`
+}
+
+/** „Kim hat’s gemacht“ */
+export function oddsErgebnis(runde: OddsRunde, spieler: readonly Spieler[]): string {
+  const name = nameVon(runde.fuer, spieler)
+  if (!istTreffer(runde)) return `${name} kam davon`
+  if (runde.ergebnis === null) return `${name} muss ran`
+  return runde.ergebnis === 'gemacht' ? `${name} hat’s gemacht` : `${name} hat gekniffen`
+}
+
+export function aufgabenErgebnis(runde: AufgabenRunde, spieler: readonly Spieler[]): string {
+  const ids = runde.zettel.filter((z) => z.ergebnis === 'geschafft').map((z) => z.spielerId)
+  return geschafft(ids, runde.zettel.length, spieler)
+}
+
+export function fotoErgebnis(runde: FotoRunde, spieler: readonly Spieler[]): string {
+  return runde.funde.length === 0 ? 'Nichts gefunden' : gewinnt(fotoSieger(runde), spieler)
+}
+
 /** „Noch 12 Min.“, solange die Runde läuft */
-export function restText(runde: WoerterRunde, jetzt: number): string {
-  const ende = woerterEnde(runde)
+export function restText(ende: number | null, jetzt: number): string {
   if (ende === null) return 'Ohne Zeitlimit'
   if (jetzt >= ende) return 'Die Zeit ist um'
   return `Noch ${dauerText(Math.ceil((ende - jetzt) / MINUTE) * MINUTE)}`
@@ -122,7 +152,18 @@ export function standText(runde: Runde, spieler: readonly Spieler[], jetzt: numb
       if (runde.beendet !== null) return woerterErgebnis(runde, spieler)
       const hier = station(runde)
       if (hier) return `${nameVon(hier.spielerId, spieler)} muss noch schauen`
-      return runde.gestartet === null ? 'Kann losgehen' : restText(runde, jetzt)
+      return runde.gestartet === null ? 'Kann losgehen' : restText(woerterEnde(runde), jetzt)
+    }
+    case 'odds': {
+      const dran = oddsDran(runde)
+      return dran ? `${nameVon(dran, spieler)} wählt eine Zahl` : oddsErgebnis(runde, spieler)
+    }
+    case 'aufgaben':
+      if (runde.beendet !== null) return aufgabenErgebnis(runde, spieler)
+      return restText(aufgabenEnde(runde), jetzt)
+    case 'foto': {
+      if (runde.beendet !== null) return fotoErgebnis(runde, spieler)
+      return `${runde.funde.length} von ${runde.felder.length} gefunden. ${restText(fotoEnde(runde), jetzt)}`
     }
   }
 }

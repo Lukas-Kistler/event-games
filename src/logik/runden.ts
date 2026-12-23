@@ -1,4 +1,7 @@
+import { aufgabenPunkte } from './aufgaben'
 import { bingoPunkte } from './bingo'
+import { fotoPunkte } from './foto'
+import { oddsPunkte } from './odds'
 import { prognosePunkte } from './prognose'
 import { woerterPunkte } from './woerter'
 import type { Abend, Punkte, Runde } from './typen'
@@ -11,6 +14,12 @@ export function punkteDerRunde(runde: Runde): Punkte[] {
       return prognosePunkte(runde)
     case 'woerter':
       return woerterPunkte(runde)
+    case 'odds':
+      return oddsPunkte(runde)
+    case 'aufgaben':
+      return aufgabenPunkte(runde)
+    case 'foto':
+      return fotoPunkte(runde)
   }
 }
 

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useReducer, useState } from 'react'
+import { fotoIds } from '../logik/foto'
 import { lade, sichere } from '../logik/speicher'
 import { reduziere, startZustand } from '../logik/zustand'
 import type { Aktion } from '../logik/zustand'
 import { Abschluss } from './Abschluss'
 import { Einrichten } from './Einrichten'
 import { AbendAnsicht } from './AbendAnsicht'
+import { raeumeFotosAuf } from './foto/fotos'
 import { neueId } from './umgebung'
 import { useVerlauf } from './verlauf'
 
@@ -27,6 +29,12 @@ export function App() {
     const a = ablage()
     setGesichert(a !== null && sichere(a, zustand))
   }, [zustand])
+
+  // Fotos von gelöschten Runden und alten Abenden sollen nicht auf dem Handy liegen bleiben.
+  const fotos = fotoIds(zustand.abend).join(' ')
+  useEffect(() => {
+    void raeumeFotosAuf(fotos.split(' ')).catch(() => {})
+  }, [fotos])
 
   const { merke, zurueck, vergiss } = useVerlauf(
     useCallback(() => tu({ art: 'zurueck' }), []),
